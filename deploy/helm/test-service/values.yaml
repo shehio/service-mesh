@@ -1,5 +1,5 @@
 image:
-  repository: registry.localhost:5000/test-service
+  repository: k3d-chess-registry:5050/test-service
   tag: latest
   pullPolicy: Always
 

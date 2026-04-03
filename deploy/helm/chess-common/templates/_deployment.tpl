@@ -21,6 +21,8 @@ spec:
     spec:
       securityContext:
         runAsNonRoot: true
+        runAsUser: 1001
+        runAsGroup: 1001
       containers:
         - name: {{ include "chess-common.name" . }}
           image: "{{ .Values.image.repository }}:{{ .Values.image.tag }}"

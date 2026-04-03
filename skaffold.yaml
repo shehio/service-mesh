@@ -6,7 +6,7 @@ build:
   local:
     push: true
   artifacts:
-    - image: registry.localhost:5000/test-service
+    - image: registry.localhost:5050/test-service
       context: services/test-service
       docker:
         dockerfile: Dockerfile

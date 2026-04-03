@@ -7,7 +7,7 @@ set -euo pipefail
 
 CLUSTER_NAME="chess-arena"
 REGISTRY_NAME="chess-registry"
-REGISTRY_PORT=5000
+REGISTRY_PORT=5050
 K3D_REGISTRY_REF="k3d-${REGISTRY_NAME}:${REGISTRY_PORT}"
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 PROJECT_ROOT="$(dirname "$SCRIPT_DIR")"
@@ -32,7 +32,7 @@ for cmd in docker k3d kubectl helm istioctl; do
   if ! command -v "$cmd" &>/dev/null; then
     MISSING+=("$cmd")
   else
-    version=$("$cmd" version --short 2>/dev/null || "$cmd" version --client --short 2>/dev/null || "$cmd" version 2>/dev/null | head -1 || echo "unknown")
+    version=$(timeout 5 "$cmd" version --short 2>/dev/null || timeout 5 "$cmd" version --client --short 2>/dev/null || timeout 5 "$cmd" version --remote=false 2>/dev/null | head -1 || echo "unknown")
     info "  $cmd: $version"
   fi
 done
@@ -121,7 +121,10 @@ if kubectl get namespace istio-system &>/dev/null && kubectl get deployment isti
   info "  Istio already installed in istio-system, skipping installation."
 else
   info "  Installing Istio with ambient profile..."
-  istioctl install --set profile=ambient --skip-confirmation
+  istioctl install --set profile=ambient \
+    --set values.cni.cniConfDir=/var/lib/rancher/k3s/agent/etc/cni/net.d \
+    --set values.cni.cniBinDir=/var/lib/rancher/k3s/data/cni \
+    --skip-confirmation
   info "  Waiting for istiod to be ready..."
   kubectl wait --for=condition=available deployment/istiod -n istio-system --timeout=120s
   info "  Waiting for ztunnel DaemonSet to roll out..."
@@ -242,7 +245,7 @@ echo ""
 info "Cluster:    $CLUSTER_NAME"
 info "Nodes:      $(kubectl get nodes --no-headers 2>/dev/null | wc -l | tr -d ' ')"
 info "Registry:   registry.localhost:$REGISTRY_PORT"
-info "Istio:      $(istioctl version --short 2>/dev/null | head -1 || echo 'unknown')"
+info "Istio:      $(istioctl version --short --remote=false 2>/dev/null | head -1 || echo 'unknown')"
 echo ""
 info "Namespaces:"
 kubectl get ns chess-infra chess-engines chess-services chess-dashboard --no-headers 2>/dev/null | while read -r line; do
