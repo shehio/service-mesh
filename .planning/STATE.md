@@ -2,15 +2,15 @@
 gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
-status: verifying
-stopped_at: Phase 2 context gathered
-last_updated: "2026-04-03T15:37:28.777Z"
+status: executing
+stopped_at: Completed 02-01-PLAN.md
+last_updated: "2026-04-03T16:31:28.683Z"
 last_activity: 2026-04-03
 progress:
   total_phases: 6
   completed_phases: 1
-  total_plans: 3
-  completed_plans: 3
+  total_plans: 8
+  completed_plans: 4
   percent: 100
 ---
 
@@ -21,13 +21,13 @@ progress:
 See: .planning/PROJECT.md (updated 2026-04-03)
 
 **Core value:** Engines play each other continuously and every game is recorded, analyzed, and queryable
-**Current focus:** Phase 01 — foundation-infrastructure
+**Current focus:** Phase 02 — engine-wrapping-game-loop
 
 ## Current Position
 
-Phase: 2
-Plan: Not started
-Status: Phase complete — ready for verification
+Phase: 02 (engine-wrapping-game-loop) — EXECUTING
+Plan: 2 of 5
+Status: Ready to execute
 Last activity: 2026-04-03
 
 Progress: [██████████] 100%
@@ -55,6 +55,7 @@ Progress: [██████████] 100%
 | Phase 01 P01 | 5min | 2 tasks | 7 files |
 | Phase 01 P02 | 3min | 2 tasks | 4 files |
 | Phase 01 P03 | 45min | 3 tasks | 17 files |
+| Phase 02 P01 | 4min | 2 tasks | 11 files |
 
 ## Accumulated Context
 
@@ -77,6 +78,9 @@ Recent decisions affecting current work:
 - [Phase 01]: ECK TLS disabled with custom readiness probe on 9200 for local dev
 - [Phase 01]: Dockerfile numeric UID (1000) for K8s runAsNonRoot compatibility
 - [Phase 01]: Istio CNI paths configured for k3s filesystem layout
+- [Phase 02]: Used run_in_executor for async-safe UCI analysis (SimpleEngine thread-safe, avoids UciProtocol complexity)
+- [Phase 02]: 3-stage Docker builds: engine-builder + python-builder + runtime with tini as PID 1
+- [Phase 02]: GNU Chess UCI via shell wrapper script (gnuchess --uci) -- simplest xboard-to-UCI bridge
 
 ### Pending Todos
 
@@ -90,6 +94,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-04-03T15:37:28.767Z
-Stopped at: Phase 2 context gathered
-Resume file: .planning/phases/02-engine-wrapping-game-loop/02-CONTEXT.md
+Last session: 2026-04-03T16:31:28.681Z
+Stopped at: Completed 02-01-PLAN.md
+Resume file: None

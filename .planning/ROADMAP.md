@@ -51,7 +51,7 @@ Plans:
 **Plans**: 5 plans
 
 Plans:
-- [ ] 02-01-PLAN.md — Shared engine wrapper Python service and 6 engine Dockerfiles (Stockfish, Ethereal, GNU Chess, Arasan, RubiChess, Crafty)
+- [x] 02-01-PLAN.md — Shared engine wrapper Python service and 6 engine Dockerfiles (Stockfish, Ethereal, GNU Chess, Arasan, RubiChess, Crafty)
 - [ ] 02-02-PLAN.md — Game manager service with full adjudication logic (checkmate, stalemate, repetition, move rules, draw/resign adjudication)
 - [ ] 02-03-PLAN.md — Helm charts for all 6 engine services
 - [ ] 02-04-PLAN.md — Game manager Helm chart, Skaffold config for all services, Makefile targets

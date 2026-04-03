@@ -9,10 +9,10 @@ Requirements for initial release. Each maps to roadmap phases.
 
 ### Engine Wrapping
 
-- [ ] **ENG-01**: Wrap 5-6 existing UCI chess engines (Stockfish, Ethereal, GNU Chess, Arasan, RubiChess, Crafty) as containerized microservices
-- [ ] **ENG-02**: Engine services accept move requests via REST API and return UCI bestmove responses
-- [ ] **ENG-03**: Engine services handle UCI lifecycle correctly (init, isready, position, go, quit) with proper subprocess management
-- [ ] **ENG-04**: Engine containers include tini/dumb-init for signal forwarding to prevent zombie processes
+- [x] **ENG-01**: Wrap 5-6 existing UCI chess engines (Stockfish, Ethereal, GNU Chess, Arasan, RubiChess, Crafty) as containerized microservices
+- [x] **ENG-02**: Engine services accept move requests via REST API and return UCI bestmove responses
+- [x] **ENG-03**: Engine services handle UCI lifecycle correctly (init, isready, position, go, quit) with proper subprocess management
+- [x] **ENG-04**: Engine containers include tini/dumb-init for signal forwarding to prevent zombie processes
 
 ### Game Management
 
@@ -114,10 +114,10 @@ Which phases cover which requirements. Updated during roadmap creation.
 | INFRA-01 | Phase 1 | Complete |
 | INFRA-02 | Phase 1 | Complete |
 | INFRA-03 | Phase 1 | Complete |
-| ENG-01 | Phase 2 | Pending |
-| ENG-02 | Phase 2 | Pending |
-| ENG-03 | Phase 2 | Pending |
-| ENG-04 | Phase 2 | Pending |
+| ENG-01 | Phase 2 | Complete |
+| ENG-02 | Phase 2 | Complete |
+| ENG-03 | Phase 2 | Complete |
+| ENG-04 | Phase 2 | Complete |
 | GAME-01 | Phase 2 | Pending |
 | GAME-02 | Phase 2 | Pending |
 | GAME-03 | Phase 2 | Pending |
