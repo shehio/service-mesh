@@ -16,11 +16,11 @@ Requirements for initial release. Each maps to roadmap phases.
 
 ### Game Management
 
-- [ ] **GAME-01**: Game manager orchestrates full games between two engines (alternating moves until game ends)
-- [ ] **GAME-02**: Correct adjudication of all game-ending conditions: checkmate, stalemate, threefold repetition, fivefold repetition (auto-draw), fifty-move rule, seventy-five-move rule (auto-draw), insufficient material
-- [ ] **GAME-03**: Time control management supporting fixed movetime and classical time controls (wtime/btime with increment)
-- [ ] **GAME-04**: Score-based draw adjudication (both engines eval near 0 for N consecutive moves)
-- [ ] **GAME-05**: Resignation adjudication (one engine eval below threshold for N consecutive moves)
+- [x] **GAME-01**: Game manager orchestrates full games between two engines (alternating moves until game ends)
+- [x] **GAME-02**: Correct adjudication of all game-ending conditions: checkmate, stalemate, threefold repetition, fivefold repetition (auto-draw), fifty-move rule, seventy-five-move rule (auto-draw), insufficient material
+- [x] **GAME-03**: Time control management supporting fixed movetime and classical time controls (wtime/btime with increment)
+- [x] **GAME-04**: Score-based draw adjudication (both engines eval near 0 for N consecutive moves)
+- [x] **GAME-05**: Resignation adjudication (one engine eval below threshold for N consecutive moves)
 
 ### Matchmaking
 
@@ -118,11 +118,11 @@ Which phases cover which requirements. Updated during roadmap creation.
 | ENG-02 | Phase 2 | Complete |
 | ENG-03 | Phase 2 | Complete |
 | ENG-04 | Phase 2 | Complete |
-| GAME-01 | Phase 2 | Pending |
-| GAME-02 | Phase 2 | Pending |
-| GAME-03 | Phase 2 | Pending |
-| GAME-04 | Phase 2 | Pending |
-| GAME-05 | Phase 2 | Pending |
+| GAME-01 | Phase 2 | Complete |
+| GAME-02 | Phase 2 | Complete |
+| GAME-03 | Phase 2 | Complete |
+| GAME-04 | Phase 2 | Complete |
+| GAME-05 | Phase 2 | Complete |
 | MATCH-01 | Phase 3 | Pending |
 | MATCH-02 | Phase 3 | Pending |
 | MATCH-03 | Phase 3 | Pending |
