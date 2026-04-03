@@ -1,0 +1,61 @@
+# image.repository uses k3d-chess-registry:5050 (in-cluster pull address).
+# Skaffold pushes to registry.localhost:5050 (host push address).
+# Both resolve to the same k3d local registry.
+image:
+  repository: k3d-chess-registry:5050/game-manager
+  tag: latest
+  pullPolicy: Always
+
+replicaCount: 1
+
+service:
+  type: ClusterIP
+  port: 8000
+  portName: http-api
+
+resources:
+  requests:
+    cpu: "100m"
+    memory: "128Mi"
+  limits:
+    memory: "256Mi"
+
+probes:
+  liveness:
+    path: /health
+    port: 8000
+    initialDelaySeconds: 10
+    periodSeconds: 15
+    failureThreshold: 3
+  readiness:
+    path: /health
+    port: 8000
+    initialDelaySeconds: 5
+    periodSeconds: 5
+    failureThreshold: 2
+  startup:
+    path: /health
+    port: 8000
+    initialDelaySeconds: 3
+    periodSeconds: 3
+    failureThreshold: 30
+
+env:
+  - name: ENGINE_LIST
+    value: "stockfish=http://stockfish.chess-engines.svc.cluster.local:8000,ethereal=http://ethereal.chess-engines.svc.cluster.local:8000,gnuchess=http://gnuchess.chess-engines.svc.cluster.local:8000,arasan=http://arasan.chess-engines.svc.cluster.local:8000,rubichess=http://rubichess.chess-engines.svc.cluster.local:8000,crafty=http://crafty.chess-engines.svc.cluster.local:8000"
+  - name: DEFAULT_MOVETIME
+    value: "1000"
+  - name: DRAW_SCORE_THRESHOLD
+    value: "10"
+  - name: DRAW_MOVE_COUNT
+    value: "10"
+  - name: DRAW_MIN_MOVE
+    value: "40"
+  - name: RESIGN_SCORE_THRESHOLD
+    value: "-500"
+  - name: RESIGN_MOVE_COUNT
+    value: "5"
+  - name: RESIGN_MIN_MOVE
+    value: "40"
+  - name: MAX_GAME_HISTORY
+    value: "50"
