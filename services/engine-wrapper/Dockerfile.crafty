@@ -1,0 +1,51 @@
+# syntax=docker/dockerfile:1
+
+# Stage 1: Build Crafty from source
+FROM ubuntu:24.04 AS engine-builder
+
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    git gcc make \
+    && rm -rf /var/lib/apt/lists/*
+
+RUN git clone --depth 1 \
+    https://github.com/MichaelB7/Crafty25.git /crafty
+
+WORKDIR /crafty/src
+RUN make -j$(nproc) unix-gcc
+
+# Crafty binary location varies; find and copy it
+RUN cp $(find /crafty -maxdepth 2 -name 'crafty' -executable | head -1) /usr/local/bin/crafty
+
+# Stage 2: Install Python dependencies with uv
+FROM python:3.13-slim-bookworm AS python-builder
+
+RUN pip install uv
+
+WORKDIR /app
+COPY pyproject.toml ./
+RUN --mount=type=cache,target=/root/.cache/uv \
+    uv pip install --system --no-cache-dir -r pyproject.toml
+
+# Stage 3: Runtime - engine binary + Python wrapper + tini
+FROM python:3.13-slim-bookworm AS runtime
+
+RUN apt-get update && apt-get install -y --no-install-recommends tini \
+    && rm -rf /var/lib/apt/lists/*
+
+RUN groupadd -r -g 1001 app && useradd -r -u 1001 -g app app
+
+COPY --from=python-builder /usr/local/lib/python3.13/site-packages /usr/local/lib/python3.13/site-packages
+COPY --from=python-builder /usr/local/bin /usr/local/bin
+COPY --from=engine-builder /usr/local/bin/crafty /usr/local/bin/crafty
+
+WORKDIR /app
+COPY src/ ./src/
+
+ENV ENGINE_PATH=/usr/local/bin/crafty
+ENV ENGINE_NAME=crafty
+
+USER 1001
+EXPOSE 8000
+
+ENTRYPOINT ["tini", "--"]
+CMD ["uvicorn", "src.main:app", "--host", "0.0.0.0", "--port", "8000"]
