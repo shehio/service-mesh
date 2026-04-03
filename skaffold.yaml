@@ -1,0 +1,21 @@
+apiVersion: skaffold/v4beta11
+kind: Config
+metadata:
+  name: chess-arena
+build:
+  local:
+    push: true
+  artifacts:
+    - image: registry.localhost:5000/test-service
+      context: services/test-service
+      docker:
+        dockerfile: Dockerfile
+deploy:
+  helm:
+    releases:
+      - name: test-service
+        chartPath: deploy/helm/test-service
+        namespace: chess-services
+        createNamespace: false
+        valuesFiles:
+          - deploy/helm/test-service/values.yaml
