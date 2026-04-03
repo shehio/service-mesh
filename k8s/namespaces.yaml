@@ -1,0 +1,31 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: chess-infra
+  labels:
+    istio.io/dataplane-mode: ambient
+    app.kubernetes.io/part-of: chess-arena
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: chess-engines
+  labels:
+    istio.io/dataplane-mode: ambient
+    app.kubernetes.io/part-of: chess-arena
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: chess-services
+  labels:
+    istio.io/dataplane-mode: ambient
+    app.kubernetes.io/part-of: chess-arena
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: chess-dashboard
+  labels:
+    istio.io/dataplane-mode: ambient
+    app.kubernetes.io/part-of: chess-arena
