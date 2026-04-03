@@ -1,0 +1,9 @@
+apiVersion: v2
+name: rubichess
+description: RubiChess UCI chess engine service for Chess Engine Arena
+type: application
+version: 0.1.0
+dependencies:
+  - name: chess-common
+    version: "0.1.0"
+    repository: "file://../chess-common"

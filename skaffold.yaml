@@ -5,9 +5,40 @@ metadata:
 build:
   local:
     push: true
+    # Skaffold pushes to registry.localhost:5050 (host-side address).
+    # K8s pulls from k3d-chess-registry:5050 (in-cluster address).
+    # Both resolve to the same k3d local registry container.
   artifacts:
     - image: registry.localhost:5050/test-service
       context: services/test-service
+      docker:
+        dockerfile: Dockerfile
+    - image: registry.localhost:5050/stockfish
+      context: services/engine-wrapper
+      docker:
+        dockerfile: Dockerfile.stockfish
+    - image: registry.localhost:5050/ethereal
+      context: services/engine-wrapper
+      docker:
+        dockerfile: Dockerfile.ethereal
+    - image: registry.localhost:5050/gnuchess
+      context: services/engine-wrapper
+      docker:
+        dockerfile: Dockerfile.gnuchess
+    - image: registry.localhost:5050/arasan
+      context: services/engine-wrapper
+      docker:
+        dockerfile: Dockerfile.arasan
+    - image: registry.localhost:5050/rubichess
+      context: services/engine-wrapper
+      docker:
+        dockerfile: Dockerfile.rubichess
+    - image: registry.localhost:5050/crafty
+      context: services/engine-wrapper
+      docker:
+        dockerfile: Dockerfile.crafty
+    - image: registry.localhost:5050/game-manager
+      context: services/game-manager
       docker:
         dockerfile: Dockerfile
 deploy:
@@ -19,3 +50,45 @@ deploy:
         createNamespace: false
         valuesFiles:
           - deploy/helm/test-service/values.yaml
+      - name: stockfish
+        chartPath: deploy/helm/stockfish
+        namespace: chess-engines
+        createNamespace: false
+        valuesFiles:
+          - deploy/helm/stockfish/values.yaml
+      - name: ethereal
+        chartPath: deploy/helm/ethereal
+        namespace: chess-engines
+        createNamespace: false
+        valuesFiles:
+          - deploy/helm/ethereal/values.yaml
+      - name: gnuchess
+        chartPath: deploy/helm/gnuchess
+        namespace: chess-engines
+        createNamespace: false
+        valuesFiles:
+          - deploy/helm/gnuchess/values.yaml
+      - name: arasan
+        chartPath: deploy/helm/arasan
+        namespace: chess-engines
+        createNamespace: false
+        valuesFiles:
+          - deploy/helm/arasan/values.yaml
+      - name: rubichess
+        chartPath: deploy/helm/rubichess
+        namespace: chess-engines
+        createNamespace: false
+        valuesFiles:
+          - deploy/helm/rubichess/values.yaml
+      - name: crafty
+        chartPath: deploy/helm/crafty
+        namespace: chess-engines
+        createNamespace: false
+        valuesFiles:
+          - deploy/helm/crafty/values.yaml
+      - name: game-manager
+        chartPath: deploy/helm/game-manager
+        namespace: chess-services
+        createNamespace: false
+        valuesFiles:
+          - deploy/helm/game-manager/values.yaml

@@ -1,6 +1,6 @@
 .DEFAULT_GOAL := help
 
-.PHONY: up down status logs clean resource-check help
+.PHONY: up down status logs clean resource-check help engine-logs game-logs engine-status game-status deploy-engines helm-deps
 
 CLUSTER_NAME := chess-arena
 REGISTRY_NAME := k3d-chess-registry
@@ -50,3 +50,32 @@ resource-check: ## Show memory usage vs 6GB budget
 	@echo ""
 	@echo "=== Pod Memory Usage (top 20) ==="
 	@kubectl top pods -A --sort-by=memory 2>/dev/null | head -20 || echo "Metrics not available"
+
+engine-logs: ## Tail logs for a specific engine (usage: make engine-logs ENGINE=stockfish)
+	@kubectl logs -f -n chess-engines -l app.kubernetes.io/name=$(ENGINE) --all-containers 2>/dev/null || echo "Usage: make engine-logs ENGINE=<name>"
+
+game-logs: ## Tail game manager logs (shows PGN output)
+	@kubectl logs -f -n chess-services -l app.kubernetes.io/name=game-manager --all-containers 2>/dev/null || echo "Game manager not running"
+
+engine-status: ## Show all engine pod status
+	@echo "=== Engine Pods ==="
+	@kubectl get pods -n chess-engines -o wide 2>/dev/null || echo "No engine pods found"
+	@echo ""
+	@echo "=== Engine Services ==="
+	@kubectl get svc -n chess-engines 2>/dev/null || echo "No engine services found"
+
+game-status: ## Show game manager status and recent games
+	@echo "=== Game Manager Pod ==="
+	@kubectl get pods -n chess-services -l app.kubernetes.io/name=game-manager -o wide 2>/dev/null || echo "Game manager not running"
+	@echo ""
+	@echo "=== Recent Games ==="
+	@kubectl exec -n chess-services deploy/game-manager -- curl -s http://localhost:8000/games 2>/dev/null | python3 -m json.tool 2>/dev/null || echo "Cannot reach game manager"
+
+deploy-engines: ## Build and deploy all engine services via Skaffold
+	@skaffold run --module chess-arena
+
+helm-deps: ## Update Helm chart dependencies (run after modifying Chart.yaml)
+	@for chart in stockfish ethereal gnuchess arasan rubichess crafty game-manager; do \
+		echo "Updating $$chart dependencies..."; \
+		helm dependency update deploy/helm/$$chart 2>/dev/null; \
+	done
