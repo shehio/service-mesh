@@ -2,15 +2,15 @@
 gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
-status: planning
-stopped_at: Phase 1 context gathered
-last_updated: "2026-04-03T08:08:35.150Z"
-last_activity: 2026-04-03 -- Roadmap created with 6 phases, 38 requirements mapped
+status: executing
+stopped_at: Completed 01-01-PLAN.md
+last_updated: "2026-04-03T08:45:22.563Z"
+last_activity: 2026-04-03
 progress:
   total_phases: 6
   completed_phases: 0
-  total_plans: 0
-  completed_plans: 0
+  total_plans: 3
+  completed_plans: 1
   percent: 0
 ---
 
@@ -21,14 +21,14 @@ progress:
 See: .planning/PROJECT.md (updated 2026-04-03)
 
 **Core value:** Engines play each other continuously and every game is recorded, analyzed, and queryable
-**Current focus:** Phase 1: Foundation & Infrastructure
+**Current focus:** Phase 01 — foundation-infrastructure
 
 ## Current Position
 
-Phase: 1 of 6 (Foundation & Infrastructure)
-Plan: 0 of 3 in current phase
-Status: Ready to plan
-Last activity: 2026-04-03 -- Roadmap created with 6 phases, 38 requirements mapped
+Phase: 01 (foundation-infrastructure) — EXECUTING
+Plan: 2 of 3
+Status: Ready to execute
+Last activity: 2026-04-03
 
 Progress: [░░░░░░░░░░] 0%
 
@@ -52,6 +52,7 @@ Progress: [░░░░░░░░░░] 0%
 - Trend: -
 
 *Updated after each plan completion*
+| Phase 01 P01 | 5min | 2 tasks | 7 files |
 
 ## Accumulated Context
 
@@ -64,6 +65,9 @@ Recent decisions affecting current work:
 - [Roadmap]: REST over gRPC for v1 internal communication (simpler, better Istio observability)
 - [Roadmap]: Standard Elo over Glicko-2 (engines have fixed strength, rating deviation is meaningless)
 - [Roadmap]: PostgreSQL source of truth, Elasticsearch derived via async sync (no dual-write)
+- [Phase 01]: Idempotent bootstrap pattern with check-before-create for all infra resources
+- [Phase 01]: Makefile as universal developer entrypoint with self-documenting help target
+- [Phase 01]: Disabled Traefik in k3d since Istio Gateway replaces it
 
 ### Pending Todos
 
@@ -77,6 +81,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-04-03T08:08:35.143Z
-Stopped at: Phase 1 context gathered
-Resume file: .planning/phases/01-foundation-infrastructure/01-CONTEXT.md
+Last session: 2026-04-03T08:45:22.561Z
+Stopped at: Completed 01-01-PLAN.md
+Resume file: None
