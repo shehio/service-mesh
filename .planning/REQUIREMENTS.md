@@ -1,0 +1,160 @@
+# Requirements: Chess Engine Arena
+
+**Defined:** 2026-04-03
+**Core Value:** Engines play each other continuously and every game is recorded, analyzed, and queryable
+
+## v1 Requirements
+
+Requirements for initial release. Each maps to roadmap phases.
+
+### Engine Wrapping
+
+- [ ] **ENG-01**: Wrap 5-6 existing UCI chess engines (Stockfish, Ethereal, GNU Chess, Arasan, RubiChess, Crafty) as containerized microservices
+- [ ] **ENG-02**: Engine services accept move requests via REST API and return UCI bestmove responses
+- [ ] **ENG-03**: Engine services handle UCI lifecycle correctly (init, isready, position, go, quit) with proper subprocess management
+- [ ] **ENG-04**: Engine containers include tini/dumb-init for signal forwarding to prevent zombie processes
+
+### Game Management
+
+- [ ] **GAME-01**: Game manager orchestrates full games between two engines (alternating moves until game ends)
+- [ ] **GAME-02**: Correct adjudication of all game-ending conditions: checkmate, stalemate, threefold repetition, fivefold repetition (auto-draw), fifty-move rule, seventy-five-move rule (auto-draw), insufficient material
+- [ ] **GAME-03**: Time control management supporting fixed movetime and classical time controls (wtime/btime with increment)
+- [ ] **GAME-04**: Score-based draw adjudication (both engines eval near 0 for N consecutive moves)
+- [ ] **GAME-05**: Resignation adjudication (one engine eval below threshold for N consecutive moves)
+
+### Matchmaking
+
+- [ ] **MATCH-01**: Continuous matchmaking service that rotates opponents automatically
+- [ ] **MATCH-02**: Round-robin pairing ensuring every engine plays every other engine equally
+- [ ] **MATCH-03**: Color alternation — each pairing plays equal white/black games for fair Elo
+- [ ] **MATCH-04**: Opening book support — start games from curated positions using Polyglot (.bin) or PGN opening books
+
+### Data Storage
+
+- [ ] **DATA-01**: Record all games in PostgreSQL with valid PGN including Seven Tag Roster (Event, Site, Date, Round, White, Black, Result)
+- [ ] **DATA-02**: Store per-move engine evaluation data (centipawn score, depth, PV line, nodes, NPS) alongside game records
+- [ ] **DATA-03**: Sync game and analytics data to Elasticsearch for fast aggregation queries
+- [ ] **DATA-04**: PostgreSQL is sole source of truth — Elasticsearch populated via async sync (no dual-write)
+- [ ] **DATA-05**: Syzygy endgame tablebase integration (5-piece) mounted as K8s volume, configured per engine via UCI SyzygyPath
+
+### Analytics
+
+- [ ] **ANLYT-01**: Elo rating system calculating engine strength from game results, updated after each game
+- [ ] **ANLYT-02**: Per-move evaluation graph showing centipawn eval curve over move number for each game
+- [ ] **ANLYT-03**: Opening statistics per engine — win/draw/loss rates classified by ECO code (A00-E99)
+- [ ] **ANLYT-04**: Threefold repetition detection and reporting during and after games
+
+### Dashboard
+
+- [ ] **DASH-01**: Web dashboard showing live game in progress with board, engine names, move list, and eval bar
+- [ ] **DASH-02**: Game replay — browse completed games and step through moves with chessboard visualization
+- [ ] **DASH-03**: Elo standings page showing all engine ratings and rankings
+- [ ] **DASH-04**: Multi-game view showing multiple boards simultaneously when concurrent games are running
+- [ ] **DASH-05**: Head-to-head cross table showing W-D-L records between all engine pairs
+
+### API
+
+- [ ] **API-01**: REST API to list games with pagination, filter by engine, date range, opening, and result
+- [ ] **API-02**: REST API to get game details including PGN, moves, and per-move evaluations
+- [ ] **API-03**: REST API to get engine ratings, standings, and rating history
+- [ ] **API-04**: REST API to get opening statistics and cross-table data
+- [ ] **API-05**: PGN download endpoint for individual games and bulk export
+
+### Infrastructure
+
+- [ ] **INFRA-01**: Kubernetes deployment manifests for all services, databases, and supporting infrastructure
+- [ ] **INFRA-02**: Istio service mesh with mTLS between all services
+- [ ] **INFRA-03**: Local K8s setup (k3d) with documented resource requirements (12-16GB RAM)
+- [ ] **INFRA-04**: Istio observability stack — Prometheus metrics, Grafana dashboards, Kiali service graph
+- [ ] **INFRA-05**: Distributed tracing per game lifecycle via Jaeger — trace from matchmaker through engines to database
+- [ ] **INFRA-06**: Circuit breaking and retry policies between services via Istio traffic management
+
+## v2 Requirements
+
+Deferred to future release. Tracked but not in current roadmap.
+
+### Advanced Analytics
+
+- **ANLYT-05**: Elo rating history over time — track and chart rating convergence
+- **ANLYT-06**: Blunder/brilliancy detection — flag large eval drops with post-game reference engine analysis
+- **ANLYT-07**: SPRT (Sequential Probability Ratio Test) for A/B testing engine configuration changes
+
+### Advanced Engine Features
+
+- **ENG-05**: Lc0 (neural network engine) support with GPU passthrough
+- **ENG-06**: Chess960 / Fischer Random Chess support
+- **ENG-07**: 6-piece Syzygy tablebase support (~150GB)
+
+### Advanced Infrastructure
+
+- **INFRA-07**: Cloud K8s deployment (GKE/EKS/AKS) with Helm charts
+- **INFRA-08**: Canary deployments and traffic shifting for engine version updates
+- **INFRA-09**: Horizontal pod autoscaling for engine services based on game queue depth
+
+## Out of Scope
+
+Explicitly excluded. Documented to prevent scope creep.
+
+| Feature | Reason |
+|---------|--------|
+| Human vs engine play | Different product — engine-vs-engine arena only |
+| Custom chess engine development | Project wraps existing engines, not builds new ones |
+| Real-time streaming to external platforms | Web dashboard + API sufficient; Twitch/YouTube integration adds complexity |
+| Mobile app | Responsive web dashboard covers mobile viewing |
+| User accounts and authentication | Read-only observation platform; use Istio AuthorizationPolicy if needed |
+| Engine version auto-update | Pin versions in Docker images; manual rebuild for updates |
+| Glicko-2 ratings | Designed for humans with variable strength; Elo sufficient for fixed-strength engines |
+
+## Traceability
+
+Which phases cover which requirements. Updated during roadmap creation.
+
+| Requirement | Phase | Status |
+|-------------|-------|--------|
+| ENG-01 | TBD | Pending |
+| ENG-02 | TBD | Pending |
+| ENG-03 | TBD | Pending |
+| ENG-04 | TBD | Pending |
+| GAME-01 | TBD | Pending |
+| GAME-02 | TBD | Pending |
+| GAME-03 | TBD | Pending |
+| GAME-04 | TBD | Pending |
+| GAME-05 | TBD | Pending |
+| MATCH-01 | TBD | Pending |
+| MATCH-02 | TBD | Pending |
+| MATCH-03 | TBD | Pending |
+| MATCH-04 | TBD | Pending |
+| DATA-01 | TBD | Pending |
+| DATA-02 | TBD | Pending |
+| DATA-03 | TBD | Pending |
+| DATA-04 | TBD | Pending |
+| DATA-05 | TBD | Pending |
+| ANLYT-01 | TBD | Pending |
+| ANLYT-02 | TBD | Pending |
+| ANLYT-03 | TBD | Pending |
+| ANLYT-04 | TBD | Pending |
+| DASH-01 | TBD | Pending |
+| DASH-02 | TBD | Pending |
+| DASH-03 | TBD | Pending |
+| DASH-04 | TBD | Pending |
+| DASH-05 | TBD | Pending |
+| API-01 | TBD | Pending |
+| API-02 | TBD | Pending |
+| API-03 | TBD | Pending |
+| API-04 | TBD | Pending |
+| API-05 | TBD | Pending |
+| INFRA-01 | TBD | Pending |
+| INFRA-02 | TBD | Pending |
+| INFRA-03 | TBD | Pending |
+| INFRA-04 | TBD | Pending |
+| INFRA-05 | TBD | Pending |
+| INFRA-06 | TBD | Pending |
+
+**Coverage:**
+- v1 requirements: 38 total
+- Mapped to phases: 0
+- Unmapped: 38
+
+---
+*Requirements defined: 2026-04-03*
+*Last updated: 2026-04-03 after initial definition*
