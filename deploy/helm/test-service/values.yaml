@@ -1,0 +1,57 @@
+image:
+  repository: registry.localhost:5000/test-service
+  tag: latest
+  pullPolicy: Always
+
+replicaCount: 1
+
+service:
+  type: ClusterIP
+  port: 8000
+  portName: http-api
+
+resources:
+  requests:
+    cpu: "50m"
+    memory: "64Mi"
+  limits:
+    memory: "128Mi"
+
+probes:
+  liveness:
+    path: /healthz
+    port: 8000
+    initialDelaySeconds: 5
+    periodSeconds: 10
+    failureThreshold: 3
+  readiness:
+    path: /healthz
+    port: 8000
+    initialDelaySeconds: 3
+    periodSeconds: 5
+    failureThreshold: 2
+  startup:
+    path: /healthz
+    port: 8000
+    initialDelaySeconds: 2
+    periodSeconds: 2
+    failureThreshold: 30
+
+env:
+  - name: PG_HOST
+    value: "chess-db-rw.chess-infra.svc.cluster.local"
+  - name: PG_PORT
+    value: "5432"
+  - name: PG_DATABASE
+    value: "chess_arena"
+  - name: PG_USER
+    value: "chess_user"
+  - name: PG_PASSWORD
+    valueFrom:
+      secretKeyRef:
+        name: chess-db-app
+        key: password
+  - name: ES_HOST
+    value: "chess-es-es-http.chess-infra.svc.cluster.local"
+  - name: ES_PORT
+    value: "9200"

@@ -1,0 +1,9 @@
+apiVersion: v2
+name: test-service
+description: Temporary test service to validate infrastructure pipeline
+type: application
+version: 0.1.0
+dependencies:
+  - name: chess-common
+    version: "0.1.0"
+    repository: "file://../chess-common"
