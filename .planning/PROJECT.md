@@ -14,7 +14,9 @@ Engines play each other continuously and every game is recorded, analyzed, and q
 
 <!-- Shipped and confirmed valuable. -->
 
-(None yet — ship to validate)
+- [x] Local Kubernetes deployment (k3d) with Istio ambient mode — Validated in Phase 1: Foundation & Infrastructure
+- [x] Istio/Envoy service mesh with mTLS between all namespaces — Validated in Phase 1: Foundation & Infrastructure
+- [x] PostgreSQL and Elasticsearch deployed and accessible within the mesh — Validated in Phase 1: Foundation & Infrastructure
 
 ### Active
 
@@ -89,4 +91,4 @@ This document evolves at phase transitions and milestone boundaries.
 4. Update Context with current state
 
 ---
-*Last updated: 2026-04-03 after initialization*
+*Last updated: 2026-04-03 after Phase 1 completion*
