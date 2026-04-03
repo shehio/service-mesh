@@ -12,7 +12,7 @@ This roadmap delivers a Kubernetes-native chess engine arena from infrastructure
 
 Decimal phases appear between their surrounding integers in numeric order.
 
-- [ ] **Phase 1: Foundation & Infrastructure** - Local K8s cluster with Istio mesh, databases, and deployment scaffolding
+- [x] **Phase 1: Foundation & Infrastructure** - Local K8s cluster with Istio mesh, databases, and deployment scaffolding
 - [ ] **Phase 2: Engine Wrapping & Game Loop** - UCI engines running as microservices, playing complete games with correct adjudication
 - [ ] **Phase 3: Matchmaking & Data Pipeline** - Continuous automated matchmaking with full game recording and persistence
 - [ ] **Phase 4: Analytics & Ratings** - Elo ratings, evaluation analysis, opening statistics, and repetition detection
@@ -36,7 +36,7 @@ Decimal phases appear between their surrounding integers in numeric order.
 Plans:
 - [x] 01-01-PLAN.md — Cluster bootstrap with k3d, Istio ambient mode, namespaces, STRICT mTLS, Gateway API, and Makefile
 - [x] 01-02-PLAN.md — CloudNativePG and ECK operators, PostgreSQL 17 and Elasticsearch 8.x deployment
-- [ ] 01-03-PLAN.md — Helm library chart, test service, Skaffold, full pipeline validation
+- [x] 01-03-PLAN.md — Helm library chart, test service, Skaffold, full pipeline validation
 
 ### Phase 2: Engine Wrapping & Game Loop
 **Goal**: UCI chess engines running as containerized microservices that play complete games against each other with correct adjudication of all game-ending conditions
@@ -127,7 +127,7 @@ Phases execute in numeric order: 1 -> 2 -> 3 -> 4 -> 5 -> 6
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| 1. Foundation & Infrastructure | 0/3 | Planning complete | - |
+| 1. Foundation & Infrastructure | 3/3 | Complete | 2026-04-03 |
 | 2. Engine Wrapping & Game Loop | 0/3 | Not started | - |
 | 3. Matchmaking & Data Pipeline | 0/3 | Not started | - |
 | 4. Analytics & Ratings | 0/2 | Not started | - |
