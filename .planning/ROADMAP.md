@@ -35,7 +35,7 @@ Decimal phases appear between their surrounding integers in numeric order.
 
 Plans:
 - [x] 01-01-PLAN.md — Cluster bootstrap with k3d, Istio ambient mode, namespaces, STRICT mTLS, Gateway API, and Makefile
-- [ ] 01-02-PLAN.md — CloudNativePG and ECK operators, PostgreSQL 17 and Elasticsearch 8.x deployment
+- [x] 01-02-PLAN.md — CloudNativePG and ECK operators, PostgreSQL 17 and Elasticsearch 8.x deployment
 - [ ] 01-03-PLAN.md — Helm library chart, test service, Skaffold, full pipeline validation
 
 ### Phase 2: Engine Wrapping & Game Loop

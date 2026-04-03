@@ -62,7 +62,7 @@ Requirements for initial release. Each maps to roadmap phases.
 
 ### Infrastructure
 
-- [ ] **INFRA-01**: Kubernetes deployment manifests for all services, databases, and supporting infrastructure
+- [x] **INFRA-01**: Kubernetes deployment manifests for all services, databases, and supporting infrastructure
 - [x] **INFRA-02**: Istio service mesh with mTLS between all services
 - [x] **INFRA-03**: Local K8s setup (k3d) with documented resource requirements (12-16GB RAM)
 - [ ] **INFRA-04**: Istio observability stack — Prometheus metrics, Grafana dashboards, Kiali service graph
@@ -111,7 +111,7 @@ Which phases cover which requirements. Updated during roadmap creation.
 
 | Requirement | Phase | Status |
 |-------------|-------|--------|
-| INFRA-01 | Phase 1 | Pending |
+| INFRA-01 | Phase 1 | Complete |
 | INFRA-02 | Phase 1 | Complete |
 | INFRA-03 | Phase 1 | Complete |
 | ENG-01 | Phase 2 | Pending |

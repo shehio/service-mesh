@@ -3,14 +3,14 @@ gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
 status: executing
-stopped_at: Completed 01-01-PLAN.md
-last_updated: "2026-04-03T08:45:22.563Z"
+stopped_at: Completed 01-02-PLAN.md
+last_updated: "2026-04-03T08:52:29.028Z"
 last_activity: 2026-04-03
 progress:
   total_phases: 6
   completed_phases: 0
   total_plans: 3
-  completed_plans: 1
+  completed_plans: 2
   percent: 0
 ---
 
@@ -26,7 +26,7 @@ See: .planning/PROJECT.md (updated 2026-04-03)
 ## Current Position
 
 Phase: 01 (foundation-infrastructure) — EXECUTING
-Plan: 2 of 3
+Plan: 3 of 3
 Status: Ready to execute
 Last activity: 2026-04-03
 
@@ -53,6 +53,7 @@ Progress: [░░░░░░░░░░] 0%
 
 *Updated after each plan completion*
 | Phase 01 P01 | 5min | 2 tasks | 7 files |
+| Phase 01 P02 | 3min | 2 tasks | 4 files |
 
 ## Accumulated Context
 
@@ -68,6 +69,9 @@ Recent decisions affecting current work:
 - [Phase 01]: Idempotent bootstrap pattern with check-before-create for all infra resources
 - [Phase 01]: Makefile as universal developer entrypoint with self-documenting help target
 - [Phase 01]: Disabled Traefik in k3d since Istio Gateway replaces it
+- [Phase 01]: ECK pinned to v2.16.0 (v3.x targets ES 9.x, incompatible with ES 8.x)
+- [Phase 01]: xpack.security disabled in ES for local dev simplicity
+- [Phase 01]: Cross-namespace PG secret copy via kubectl get/jq/apply pipeline
 
 ### Pending Todos
 
@@ -81,6 +85,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-04-03T08:45:22.561Z
-Stopped at: Completed 01-01-PLAN.md
+Last session: 2026-04-03T08:52:29.025Z
+Stopped at: Completed 01-02-PLAN.md
 Resume file: None
