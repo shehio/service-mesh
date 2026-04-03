@@ -3,8 +3,8 @@ gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
 status: executing
-stopped_at: Completed 02-04-PLAN.md
-last_updated: "2026-04-03T16:47:19.842Z"
+stopped_at: Completed 02-03-PLAN.md
+last_updated: "2026-04-03T16:47:22.268Z"
 last_activity: 2026-04-03
 progress:
   total_phases: 6
@@ -89,6 +89,7 @@ Recent decisions affecting current work:
 - [Phase 02]: In-memory game history in deque(maxlen=50) for REST serving (per D-12)
 - [Phase 02]: ENGINE_LIST uses full K8s DNS names for cross-namespace resolution
 - [Phase 02]: All adjudication thresholds exposed as env vars in game-manager Helm values
+- [Phase 02]: Engine memory limits tiered: Stockfish 512Mi, Ethereal/Arasan/RubiChess 384Mi, GNU Chess/Crafty 256Mi
 
 ### Pending Todos
 
@@ -102,6 +103,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-04-03T16:46:44.438Z
-Stopped at: Completed 02-04-PLAN.md
+Last session: 2026-04-03T16:47:22.264Z
+Stopped at: Completed 02-03-PLAN.md
 Resume file: None
