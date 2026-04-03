@@ -158,7 +158,81 @@ info "  HTTPRoute resource applied."
 echo ""
 
 # -------------------------------------------------------------------
-# Step 8: Print status summary
+# Step 8: Install operators (CloudNativePG, ECK)
+# -------------------------------------------------------------------
+info "Installing operators..."
+
+bash "$PROJECT_ROOT/k8s/operators/install-operators.sh"
+
+echo ""
+
+# -------------------------------------------------------------------
+# Step 9: Deploy PostgreSQL cluster
+# -------------------------------------------------------------------
+info "Deploying PostgreSQL..."
+
+kubectl apply -f "$PROJECT_ROOT/k8s/postgres/cluster.yaml"
+info "  Waiting for PostgreSQL to be ready..."
+# CloudNativePG clusters take time to initialize
+kubectl wait --for=condition=Ready cluster/chess-db \
+  -n chess-infra --timeout=300s 2>/dev/null || \
+warn "PostgreSQL still initializing (will be ready shortly)"
+
+echo ""
+
+# -------------------------------------------------------------------
+# Step 10: Deploy Elasticsearch cluster
+# -------------------------------------------------------------------
+info "Deploying Elasticsearch..."
+
+kubectl apply -f "$PROJECT_ROOT/k8s/elasticsearch/cluster.yaml"
+info "  Waiting for Elasticsearch to be ready..."
+# ES takes time to initialize JVM and indices
+kubectl wait --for=jsonpath='{.status.health}'=green elasticsearch/chess-es \
+  -n chess-infra --timeout=300s 2>/dev/null || \
+kubectl wait --for=jsonpath='{.status.health}'=yellow elasticsearch/chess-es \
+  -n chess-infra --timeout=300s 2>/dev/null || \
+warn "Elasticsearch still initializing (will be ready shortly)"
+
+echo ""
+
+# -------------------------------------------------------------------
+# Step 11: Configure Elasticsearch index defaults
+# -------------------------------------------------------------------
+info "Configuring Elasticsearch index defaults..."
+
+# Set number_of_replicas to 0 for single-node (per D-07)
+ES_POD=$(kubectl get pods -n chess-infra -l elasticsearch.k8s.elastic.co/cluster-name=chess-es -o jsonpath='{.items[0].metadata.name}' 2>/dev/null)
+if [ -n "$ES_POD" ]; then
+  kubectl exec -n chess-infra "$ES_POD" -- curl -s -X PUT "localhost:9200/_template/default_template" \
+    -H 'Content-Type: application/json' \
+    -d '{"index_patterns":["*"],"settings":{"number_of_replicas":0}}' 2>/dev/null || \
+  warn "ES template will be configured after full startup"
+else
+  warn "ES pod not yet available -- template will be configured on next run"
+fi
+
+echo ""
+
+# -------------------------------------------------------------------
+# Step 12: Copy PostgreSQL secret to chess-services namespace
+# -------------------------------------------------------------------
+info "Copying PostgreSQL secret to chess-services namespace..."
+
+if kubectl get secret chess-db-app -n chess-infra >/dev/null 2>&1; then
+  kubectl get secret chess-db-app -n chess-infra -o json \
+    | jq 'del(.metadata.resourceVersion, .metadata.uid, .metadata.creationTimestamp, .metadata.ownerReferences) | .metadata.namespace = "chess-services"' \
+    | kubectl apply -f -
+  info "  PostgreSQL secret copied to chess-services"
+else
+  warn "chess-db-app secret not yet available in chess-infra (PG may still be initializing)"
+  warn "Re-run 'make up' after PostgreSQL is fully ready to copy the secret"
+fi
+
+echo ""
+
+# -------------------------------------------------------------------
+# Step 13: Print status summary
 # -------------------------------------------------------------------
 echo ""
 info "========================================="
@@ -179,5 +253,16 @@ info "Gateway:"
 kubectl get gateway -n istio-system --no-headers 2>/dev/null | while read -r line; do
   info "  $line"
 done
+echo ""
+info "Database Status:"
+kubectl get pods -n chess-infra --no-headers 2>/dev/null | while read -r line; do
+  info "  $line"
+done
+echo ""
+info "PG Secret Status:"
+kubectl get secret chess-db-app -n chess-services 2>/dev/null && info "  PG secret available in chess-services" || warn "  PG secret NOT yet in chess-services"
+echo ""
+info "Resource Usage:"
+kubectl top nodes 2>/dev/null || info "  Metrics not available yet (wait ~60s)"
 echo ""
 info "Bootstrap complete. Run 'make status' for full cluster status."
