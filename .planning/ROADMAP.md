@@ -1,0 +1,135 @@
+# Roadmap: Chess Engine Arena
+
+## Overview
+
+This roadmap delivers a Kubernetes-native chess engine arena from infrastructure through full observability. The dependency chain is clear: infrastructure enables engines, engines produce games, games need recording, recorded data needs analysis, analysis needs surfacing through API and dashboard, and the full multi-service system enables meaningful service mesh mastery. Each phase delivers a coherent, verifiable capability that builds on the previous.
+
+## Phases
+
+**Phase Numbering:**
+- Integer phases (1, 2, 3): Planned milestone work
+- Decimal phases (2.1, 2.2): Urgent insertions (marked with INSERTED)
+
+Decimal phases appear between their surrounding integers in numeric order.
+
+- [ ] **Phase 1: Foundation & Infrastructure** - Local K8s cluster with Istio mesh, databases, and deployment scaffolding
+- [ ] **Phase 2: Engine Wrapping & Game Loop** - UCI engines running as microservices, playing complete games with correct adjudication
+- [ ] **Phase 3: Matchmaking & Data Pipeline** - Continuous automated matchmaking with full game recording and persistence
+- [ ] **Phase 4: Analytics & Ratings** - Elo ratings, evaluation analysis, opening statistics, and repetition detection
+- [ ] **Phase 5: API & Dashboard** - REST API for programmatic access and web dashboard for viewing games, stats, and history
+- [ ] **Phase 6: Service Mesh Observability** - Distributed tracing, metrics dashboards, circuit breaking, and traffic management
+
+## Phase Details
+
+### Phase 1: Foundation & Infrastructure
+**Goal**: A running local Kubernetes cluster with Istio service mesh, PostgreSQL, Elasticsearch, and deployment scaffolding ready for services
+**Depends on**: Nothing (first phase)
+**Requirements**: INFRA-01, INFRA-02, INFRA-03
+**Success Criteria** (what must be TRUE):
+  1. A k3d cluster is running locally with Istio ambient mode installed and mTLS enforced between namespaces
+  2. PostgreSQL is deployed via CloudNativePG operator and accepting connections from within the cluster
+  3. Elasticsearch 8.x is deployed as a single-node instance and responding to health checks
+  4. A test pod deployed into the mesh can communicate with both databases through Istio mTLS
+  5. Resource usage stays within a documented RAM budget (target: under 6GB for infrastructure alone)
+**Plans**: TBD
+
+Plans:
+- [ ] 01-01: TBD
+- [ ] 01-02: TBD
+- [ ] 01-03: TBD
+
+### Phase 2: Engine Wrapping & Game Loop
+**Goal**: UCI chess engines running as containerized microservices that play complete games against each other with correct adjudication of all game-ending conditions
+**Depends on**: Phase 1
+**Requirements**: ENG-01, ENG-02, ENG-03, ENG-04, GAME-01, GAME-02, GAME-03, GAME-04, GAME-05
+**Success Criteria** (what must be TRUE):
+  1. At least 3 different UCI engines (Stockfish + 2 others) are deployed as K8s services and respond to move requests via REST API
+  2. A game manager can orchestrate a full game between any two engine services, alternating moves until a terminal condition is reached
+  3. All game-ending conditions are correctly detected: checkmate, stalemate, threefold/fivefold repetition, fifty/seventy-five move rule, insufficient material, draw adjudication, resignation adjudication
+  4. Engine containers handle SIGTERM cleanly with no zombie UCI processes left behind after pod restarts
+  5. Games complete under both fixed movetime and classical time controls (wtime/btime with increment)
+**Plans**: TBD
+
+Plans:
+- [ ] 02-01: TBD
+- [ ] 02-02: TBD
+- [ ] 02-03: TBD
+
+### Phase 3: Matchmaking & Data Pipeline
+**Goal**: Engines play continuously through automated matchmaking while every game is recorded in PostgreSQL and synced to Elasticsearch
+**Depends on**: Phase 2
+**Requirements**: MATCH-01, MATCH-02, MATCH-03, MATCH-04, DATA-01, DATA-02, DATA-03, DATA-04, DATA-05
+**Success Criteria** (what must be TRUE):
+  1. A matchmaker service continuously pairs engines using round-robin rotation, alternating colors fairly, with no manual intervention needed to start new games
+  2. Every completed game is stored in PostgreSQL with valid PGN (Seven Tag Roster), per-move evaluation data (centipawn, depth, PV), and correct metadata
+  3. Game data is asynchronously synced from PostgreSQL to Elasticsearch and is queryable in ES within a reasonable delay
+  4. Games can start from curated opening book positions (Polyglot .bin format) rather than only the standard starting position
+  5. Syzygy 5-piece endgame tablebases are mounted as K8s volumes and configured for engine use via UCI SyzygyPath
+**Plans**: TBD
+
+Plans:
+- [ ] 03-01: TBD
+- [ ] 03-02: TBD
+- [ ] 03-03: TBD
+
+### Phase 4: Analytics & Ratings
+**Goal**: Every game contributes to engine Elo ratings, and game data is analyzed for evaluation trends, opening patterns, and repetition occurrences
+**Depends on**: Phase 3
+**Requirements**: ANLYT-01, ANLYT-02, ANLYT-03, ANLYT-04
+**Success Criteria** (what must be TRUE):
+  1. Each engine has an Elo rating that updates after every completed game, reflecting relative strength
+  2. Per-move evaluation data for any game can be retrieved as a centipawn curve over move number
+  3. Opening statistics are available per engine, showing win/draw/loss rates classified by ECO code (A00-E99)
+  4. Threefold repetition occurrences are detected and reported both during games (for adjudication) and after games (for analysis)
+**Plans**: TBD
+
+Plans:
+- [ ] 04-01: TBD
+- [ ] 04-02: TBD
+
+### Phase 5: API & Dashboard
+**Goal**: All arena data is accessible through a REST API and viewable through a web dashboard with live games, replay, standings, and cross-tables
+**Depends on**: Phase 4
+**Requirements**: API-01, API-02, API-03, API-04, API-05, DASH-01, DASH-02, DASH-03, DASH-04, DASH-05
+**Success Criteria** (what must be TRUE):
+  1. REST API serves game lists with pagination and filtering by engine, date, opening, and result, plus individual game details with PGN and per-move evaluations
+  2. REST API serves engine ratings, standings, rating history, opening statistics, and head-to-head cross-table data
+  3. PGN files can be downloaded for individual games and exported in bulk via the API
+  4. Web dashboard shows a live game in progress with board visualization, engine names, move list, and eval bar, plus a multi-game view when concurrent games are running
+  5. Users can browse completed games and replay them move-by-move with a chessboard, and view Elo standings and head-to-head cross-tables
+**Plans**: TBD
+**UI hint**: yes
+
+Plans:
+- [ ] 05-01: TBD
+- [ ] 05-02: TBD
+- [ ] 05-03: TBD
+
+### Phase 6: Service Mesh Observability
+**Goal**: Full Istio observability stack with distributed tracing per game lifecycle, custom metrics dashboards, and production-grade traffic management
+**Depends on**: Phase 5
+**Requirements**: INFRA-04, INFRA-05, INFRA-06
+**Success Criteria** (what must be TRUE):
+  1. Prometheus collects metrics from all services and Grafana dashboards display chess-specific metrics (games/hour, engine latency, Elo trends)
+  2. Kiali shows the full service topology with live traffic flow between matchmaker, engines, game manager, and data stores
+  3. A complete game lifecycle can be traced end-to-end in Jaeger -- from matchmaker pairing through engine moves to database recording
+  4. Circuit breaking and retry policies are active between services via Istio traffic management, preventing cascade failures when a service is unhealthy
+**Plans**: TBD
+
+Plans:
+- [ ] 06-01: TBD
+- [ ] 06-02: TBD
+
+## Progress
+
+**Execution Order:**
+Phases execute in numeric order: 1 -> 2 -> 3 -> 4 -> 5 -> 6
+
+| Phase | Plans Complete | Status | Completed |
+|-------|----------------|--------|-----------|
+| 1. Foundation & Infrastructure | 0/3 | Not started | - |
+| 2. Engine Wrapping & Game Loop | 0/3 | Not started | - |
+| 3. Matchmaking & Data Pipeline | 0/3 | Not started | - |
+| 4. Analytics & Ratings | 0/2 | Not started | - |
+| 5. API & Dashboard | 0/3 | Not started | - |
+| 6. Service Mesh Observability | 0/2 | Not started | - |
