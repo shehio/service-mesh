@@ -31,12 +31,12 @@ Decimal phases appear between their surrounding integers in numeric order.
   3. Elasticsearch 8.x is deployed as a single-node instance and responding to health checks
   4. A test pod deployed into the mesh can communicate with both databases through Istio mTLS
   5. Resource usage stays within a documented RAM budget (target: under 6GB for infrastructure alone)
-**Plans**: TBD
+**Plans**: 3 plans
 
 Plans:
-- [ ] 01-01: TBD
-- [ ] 01-02: TBD
-- [ ] 01-03: TBD
+- [ ] 01-01-PLAN.md — Cluster bootstrap with k3d, Istio ambient mode, namespaces, STRICT mTLS, Gateway API, and Makefile
+- [ ] 01-02-PLAN.md — CloudNativePG and ECK operators, PostgreSQL 17 and Elasticsearch 8.x deployment
+- [ ] 01-03-PLAN.md — Helm library chart, test service, Skaffold, full pipeline validation
 
 ### Phase 2: Engine Wrapping & Game Loop
 **Goal**: UCI chess engines running as containerized microservices that play complete games against each other with correct adjudication of all game-ending conditions
@@ -127,7 +127,7 @@ Phases execute in numeric order: 1 -> 2 -> 3 -> 4 -> 5 -> 6
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| 1. Foundation & Infrastructure | 0/3 | Not started | - |
+| 1. Foundation & Infrastructure | 0/3 | Planning complete | - |
 | 2. Engine Wrapping & Game Loop | 0/3 | Not started | - |
 | 3. Matchmaking & Data Pipeline | 0/3 | Not started | - |
 | 4. Analytics & Ratings | 0/2 | Not started | - |
