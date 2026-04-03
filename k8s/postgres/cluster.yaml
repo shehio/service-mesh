@@ -1,0 +1,25 @@
+apiVersion: postgresql.cnpg.io/v1
+kind: Cluster
+metadata:
+  name: chess-db
+  namespace: chess-infra
+spec:
+  instances: 1
+  imageName: ghcr.io/cloudnative-pg/postgresql:17
+  storage:
+    size: 5Gi
+  resources:
+    requests:
+      memory: "256Mi"
+      cpu: "100m"
+    limits:
+      memory: "512Mi"
+  postgresql:
+    parameters:
+      shared_buffers: "128MB"
+      max_connections: "50"
+      work_mem: "4MB"
+  bootstrap:
+    initdb:
+      database: chess_arena
+      owner: chess_user
