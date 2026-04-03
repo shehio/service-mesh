@@ -3,14 +3,14 @@ gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
 status: executing
-stopped_at: Completed 02-02-PLAN.md
-last_updated: "2026-04-03T16:33:49.129Z"
+stopped_at: Completed 02-04-PLAN.md
+last_updated: "2026-04-03T16:47:19.842Z"
 last_activity: 2026-04-03
 progress:
   total_phases: 6
   completed_phases: 1
   total_plans: 8
-  completed_plans: 5
+  completed_plans: 7
   percent: 100
 ---
 
@@ -26,7 +26,7 @@ See: .planning/PROJECT.md (updated 2026-04-03)
 ## Current Position
 
 Phase: 02 (engine-wrapping-game-loop) — EXECUTING
-Plan: 3 of 5
+Plan: 5 of 5
 Status: Ready to execute
 Last activity: 2026-04-03
 
@@ -57,6 +57,8 @@ Progress: [██████████] 100%
 | Phase 01 P03 | 45min | 3 tasks | 17 files |
 | Phase 02 P01 | 4min | 2 tasks | 11 files |
 | Phase 02 P02 | 5min | 2 tasks | 7 files |
+| Phase 02 P04 | 2min | 2 tasks | 35 files |
+| Phase 02 P03 | 2min | 1 tasks | 24 files |
 
 ## Accumulated Context
 
@@ -85,6 +87,8 @@ Recent decisions affecting current work:
 - [Phase 02]: Eval normalization locked: all eval_cp values stored in white perspective (negate black moves)
 - [Phase 02]: Score adjudication after each complete move pair; resign uses latest eval in pair
 - [Phase 02]: In-memory game history in deque(maxlen=50) for REST serving (per D-12)
+- [Phase 02]: ENGINE_LIST uses full K8s DNS names for cross-namespace resolution
+- [Phase 02]: All adjudication thresholds exposed as env vars in game-manager Helm values
 
 ### Pending Todos
 
@@ -98,6 +102,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-04-03T16:33:49.126Z
-Stopped at: Completed 02-02-PLAN.md
+Last session: 2026-04-03T16:46:44.438Z
+Stopped at: Completed 02-04-PLAN.md
 Resume file: None
