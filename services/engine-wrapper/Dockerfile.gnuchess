@@ -1,7 +1,7 @@
 # syntax=docker/dockerfile:1
 
 # Stage 1: Build GNU Chess from source
-FROM ubuntu:24.04 AS engine-builder
+FROM debian:bookworm AS engine-builder
 
 RUN apt-get update && apt-get install -y --no-install-recommends \
     wget gcc g++ make autoconf automake texinfo ca-certificates \

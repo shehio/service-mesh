@@ -33,10 +33,11 @@ build:
       context: services/engine-wrapper
       docker:
         dockerfile: Dockerfile.rubichess
-    - image: registry.localhost:5050/crafty
-      context: services/engine-wrapper
-      docker:
-        dockerfile: Dockerfile.crafty
+    # Crafty excluded: does not compile on ARM64 (x86-specific inline assembly)
+    # - image: registry.localhost:5050/crafty
+    #   context: services/engine-wrapper
+    #   docker:
+    #     dockerfile: Dockerfile.crafty
     - image: registry.localhost:5050/game-manager
       context: services/game-manager
       docker:
@@ -80,12 +81,13 @@ deploy:
         createNamespace: false
         valuesFiles:
           - deploy/helm/rubichess/values.yaml
-      - name: crafty
-        chartPath: deploy/helm/crafty
-        namespace: chess-engines
-        createNamespace: false
-        valuesFiles:
-          - deploy/helm/crafty/values.yaml
+      # Crafty excluded: does not compile on ARM64
+      # - name: crafty
+      #   chartPath: deploy/helm/crafty
+      #   namespace: chess-engines
+      #   createNamespace: false
+      #   valuesFiles:
+      #     - deploy/helm/crafty/values.yaml
       - name: game-manager
         chartPath: deploy/helm/game-manager
         namespace: chess-services

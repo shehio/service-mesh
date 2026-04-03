@@ -4,14 +4,16 @@
 FROM ubuntu:24.04 AS engine-builder
 
 RUN apt-get update && apt-get install -y --no-install-recommends \
-    git gcc make \
+    git gcc libc6-dev make ca-certificates \
     && rm -rf /var/lib/apt/lists/*
 
 RUN git clone --depth 1 \
-    https://github.com/MichaelB7/Crafty25.git /crafty
+    https://github.com/MichaelB7/Crafty.git /crafty
 
 WORKDIR /crafty/src
-RUN make -j$(nproc) unix-gcc
+# Override x86-specific flags for ARM builds
+RUN sed -i 's/-mpopcnt//g; s/-msse[^ ]*//g' Makefile && \
+    make -j$(nproc) unix-gcc
 
 # Crafty binary location varies; find and copy it
 RUN cp $(find /crafty -maxdepth 2 -name 'crafty' -executable | head -1) /usr/local/bin/crafty

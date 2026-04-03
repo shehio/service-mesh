@@ -158,26 +158,28 @@ class EngineManager:
                 ),
             )
 
-        # Extract best move
-        move = result.move
-        if move is None:
+        # Extract best move from PV (principal variation)
+        # analyse() returns an InfoDict (dict-like), not a PlayResult.
+        # The best move is the first move in the PV line.
+        pv_moves = result.get("pv", [])
+        if not pv_moves:
             raise RuntimeError("Engine returned no move for position: " + fen)
+        move = pv_moves[0]
         bestmove = move.uci()
 
         # Extract evaluation in centipawns (from white's perspective)
-        score = result.info.get("score")
+        score = result.get("score")
         eval_cp: int | None = None
         if score is not None:
             cp = score.white().score(mate_score=10000)
             eval_cp = cp
 
         # Extract search info
-        depth = result.info.get("depth", 0)
-        pv_moves = result.info.get("pv", [])
+        depth = result.get("depth", 0)
         pv = " ".join(m.uci() for m in pv_moves)
-        nodes = result.info.get("nodes", 0)
-        nps = result.info.get("nps", 0)
-        time_s = result.info.get("time", 0)
+        nodes = result.get("nodes", 0)
+        nps = result.get("nps", 0)
+        time_s = result.get("time", 0)
         time_ms = int(time_s * 1000) if isinstance(time_s, float) else int(time_s * 1000)
 
         return MoveResponse(

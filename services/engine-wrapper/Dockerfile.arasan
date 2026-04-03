@@ -1,20 +1,20 @@
 # syntax=docker/dockerfile:1
 
 # Stage 1: Build Arasan from source
-FROM ubuntu:24.04 AS engine-builder
+FROM debian:bookworm AS engine-builder
 
 RUN apt-get update && apt-get install -y --no-install-recommends \
-    git g++ make cmake \
+    git g++ make cmake ca-certificates bc wget gawk \
     && rm -rf /var/lib/apt/lists/*
 
-RUN git clone --depth 1 \
+RUN git clone --depth 1 --recursive \
     https://github.com/jdart1/arasan-chess.git /arasan
 
 WORKDIR /arasan/src
 RUN make -j$(nproc)
 
 # Locate the built binary (typically arasanx-64 or arasanx-<arch>)
-RUN cp $(find /arasan/src -maxdepth 1 -name 'arasanx*' -executable | head -1) /usr/local/bin/arasan
+RUN cp $(find /arasan -name 'arasanx*' -executable | head -1) /usr/local/bin/arasan
 
 # Stage 2: Install Python dependencies with uv
 FROM python:3.13-slim-bookworm AS python-builder

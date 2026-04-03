@@ -4,14 +4,15 @@
 FROM ubuntu:24.04 AS engine-builder
 
 RUN apt-get update && apt-get install -y --no-install-recommends \
-    git gcc make \
+    git gcc libc6-dev make ca-certificates \
     && rm -rf /var/lib/apt/lists/*
 
 RUN git clone --depth 1 \
     https://github.com/AndyGrant/Ethereal.git /ethereal
 
 WORKDIR /ethereal/src
-RUN make -j$(nproc) EXE=ethereal
+RUN gcc -O3 -std=gnu11 -Wall -DNDEBUG -DUSE_NNUE=0 -march=native \
+    *.c pyrrhic/tbprobe.c -lpthread -lm -o ethereal
 
 # Stage 2: Install Python dependencies with uv
 FROM python:3.13-slim-bookworm AS python-builder
