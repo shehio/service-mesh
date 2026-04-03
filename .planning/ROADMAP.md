@@ -48,13 +48,14 @@ Plans:
   3. All game-ending conditions are correctly detected: checkmate, stalemate, threefold/fivefold repetition, fifty/seventy-five move rule, insufficient material, draw adjudication, resignation adjudication
   4. Engine containers handle SIGTERM cleanly with no zombie UCI processes left behind after pod restarts
   5. Games complete under both fixed movetime and classical time controls (wtime/btime with increment)
-**Plans**: 4 plans
+**Plans**: 5 plans
 
 Plans:
 - [ ] 02-01-PLAN.md — Shared engine wrapper Python service and 6 engine Dockerfiles (Stockfish, Ethereal, GNU Chess, Arasan, RubiChess, Crafty)
 - [ ] 02-02-PLAN.md — Game manager service with full adjudication logic (checkmate, stalemate, repetition, move rules, draw/resign adjudication)
-- [ ] 02-03-PLAN.md — Helm charts for all 6 engines and game manager, Skaffold config, Makefile targets
-- [ ] 02-04-PLAN.md — Deployment verification and human checkpoint for end-to-end game execution
+- [ ] 02-03-PLAN.md — Helm charts for all 6 engine services
+- [ ] 02-04-PLAN.md — Game manager Helm chart, Skaffold config for all services, Makefile targets
+- [ ] 02-05-PLAN.md — Deployment verification and human checkpoint for end-to-end game execution
 
 ### Phase 3: Matchmaking & Data Pipeline
 **Goal**: Engines play continuously through automated matchmaking while every game is recorded in PostgreSQL and synced to Elasticsearch
@@ -129,7 +130,7 @@ Phases execute in numeric order: 1 -> 2 -> 3 -> 4 -> 5 -> 6
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
 | 1. Foundation & Infrastructure | 3/3 | Complete | 2026-04-03 |
-| 2. Engine Wrapping & Game Loop | 0/4 | Planned | - |
+| 2. Engine Wrapping & Game Loop | 0/5 | Planned | - |
 | 3. Matchmaking & Data Pipeline | 0/3 | Not started | - |
 | 4. Analytics & Ratings | 0/2 | Not started | - |
 | 5. API & Dashboard | 0/3 | Not started | - |
