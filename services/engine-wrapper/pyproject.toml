@@ -1,0 +1,9 @@
+[project]
+name = "engine-wrapper"
+version = "0.1.0"
+requires-python = ">=3.13"
+dependencies = [
+    "fastapi>=0.135.0,<1.0",
+    "uvicorn[standard]>=0.34.0",
+    "python-chess>=1.11.0,<2.0",
+]
