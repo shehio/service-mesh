@@ -19,13 +19,13 @@ Engines play each other continuously and every game is recorded, analyzed, and q
 - [x] PostgreSQL and Elasticsearch deployed and accessible within the mesh — Validated in Phase 1: Foundation & Infrastructure
 - [x] Wrap 5 chess engines (Stockfish, Ethereal, GNU Chess, Arasan, Lc0) as containerized microservices — Validated in Phase 2: Engine Wrapping & Game Loop
 - [x] Complete game orchestration with all adjudication conditions — Validated in Phase 2: Engine Wrapping & Game Loop
+- [x] Continuous matchmaking — engines rotate opponents and play non-stop — Validated in Phase 3: Matchmaking & Data Pipeline
+- [x] Record all games (moves, results, metadata) in PostgreSQL — Validated in Phase 3: Matchmaking & Data Pipeline
+- [x] Store analytics data in Elasticsearch for fast querying — Validated in Phase 3: Matchmaking & Data Pipeline
 
 ### Active
 
 <!-- Current scope. Building toward these. -->
-- [ ] Continuous matchmaking — engines rotate opponents and play non-stop
-- [ ] Record all games (moves, results, metadata) in PostgreSQL
-- [ ] Store analytics data in Elasticsearch for fast querying
 - [ ] Threefold repetition detection during and after games
 - [ ] Per-move engine evaluation scores and blunder detection
 - [ ] Elo rating system tracking engine strength over time
@@ -91,4 +91,4 @@ This document evolves at phase transitions and milestone boundaries.
 4. Update Context with current state
 
 ---
-*Last updated: 2026-04-04 after Phase 2 completion*
+*Last updated: 2026-04-04 after Phase 3 completion*
