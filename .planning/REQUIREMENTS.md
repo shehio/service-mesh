@@ -31,10 +31,10 @@ Requirements for initial release. Each maps to roadmap phases.
 
 ### Data Storage
 
-- [ ] **DATA-01**: Record all games in PostgreSQL with valid PGN including Seven Tag Roster (Event, Site, Date, Round, White, Black, Result)
-- [ ] **DATA-02**: Store per-move engine evaluation data (centipawn score, depth, PV line, nodes, NPS) alongside game records
-- [ ] **DATA-03**: Sync game and analytics data to Elasticsearch for fast aggregation queries
-- [ ] **DATA-04**: PostgreSQL is sole source of truth — Elasticsearch populated via async sync (no dual-write)
+- [x] **DATA-01**: Record all games in PostgreSQL with valid PGN including Seven Tag Roster (Event, Site, Date, Round, White, Black, Result)
+- [x] **DATA-02**: Store per-move engine evaluation data (centipawn score, depth, PV line, nodes, NPS) alongside game records
+- [x] **DATA-03**: Sync game and analytics data to Elasticsearch for fast aggregation queries
+- [x] **DATA-04**: PostgreSQL is sole source of truth — Elasticsearch populated via async sync (no dual-write)
 - [ ] **DATA-05**: Syzygy endgame tablebase integration (5-piece) mounted as K8s volume, configured per engine via UCI SyzygyPath
 
 ### Analytics
@@ -127,10 +127,10 @@ Which phases cover which requirements. Updated during roadmap creation.
 | MATCH-02 | Phase 3 | Pending |
 | MATCH-03 | Phase 3 | Pending |
 | MATCH-04 | Phase 3 | Pending |
-| DATA-01 | Phase 3 | Pending |
-| DATA-02 | Phase 3 | Pending |
-| DATA-03 | Phase 3 | Pending |
-| DATA-04 | Phase 3 | Pending |
+| DATA-01 | Phase 3 | Complete |
+| DATA-02 | Phase 3 | Complete |
+| DATA-03 | Phase 3 | Complete |
+| DATA-04 | Phase 3 | Complete |
 | DATA-05 | Phase 3 | Pending |
 | ANLYT-01 | Phase 4 | Pending |
 | ANLYT-02 | Phase 4 | Pending |

@@ -2,15 +2,15 @@
 gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
-status: verifying
-stopped_at: Phase 3 context gathered
-last_updated: "2026-04-04T08:46:40.919Z"
+status: executing
+stopped_at: Completed 03-02-PLAN.md
+last_updated: "2026-04-04T11:11:31.708Z"
 last_activity: 2026-04-04
 progress:
   total_phases: 6
   completed_phases: 2
-  total_plans: 8
-  completed_plans: 8
+  total_plans: 12
+  completed_plans: 9
   percent: 100
 ---
 
@@ -21,13 +21,13 @@ progress:
 See: .planning/PROJECT.md (updated 2026-04-03)
 
 **Core value:** Engines play each other continuously and every game is recorded, analyzed, and queryable
-**Current focus:** Phase 02 — engine-wrapping-game-loop
+**Current focus:** Phase 03 — matchmaking-data-pipeline
 
 ## Current Position
 
-Phase: 3
-Plan: Not started
-Status: Phase complete — ready for verification
+Phase: 03 (matchmaking-data-pipeline) — EXECUTING
+Plan: 2 of 4
+Status: Ready to execute
 Last activity: 2026-04-04
 
 Progress: [██████████] 100%
@@ -60,6 +60,7 @@ Progress: [██████████] 100%
 | Phase 02 P04 | 2min | 2 tasks | 35 files |
 | Phase 02 P03 | 2min | 1 tasks | 24 files |
 | Phase 02-engine-wrapping-game-loop P05 | 45min | 2 tasks | 10 files |
+| Phase 03 P02 | 10min | 2 tasks | 20 files |
 
 ## Accumulated Context
 
@@ -93,6 +94,9 @@ Recent decisions affecting current work:
 - [Phase 02]: Engine memory limits tiered: Stockfish 512Mi, Ethereal/Arasan/RubiChess 384Mi, GNU Chess/Crafty 256Mi
 - [Phase 02-engine-wrapping-game-loop]: RubiChess/Crafty removed from roster (ARM64 incompatible); Lc0 CPU backend added as neural network engine replacement
 - [Phase 02-engine-wrapping-game-loop]: Arasan NNUE weights file embedded in Docker image; EvalFile set via UCI option on engine init
+- [Phase 03]: expire_on_commit=False in async session factory prevents DetachedInstanceError
+- [Phase 03]: PG-first persistence pattern: persist_game() commits PG then enqueues ES (never dual-write per D-04)
+- [Phase 03]: datetime.now(timezone.utc) instead of deprecated datetime.utcnow() for timestamp parsing
 
 ### Pending Todos
 
@@ -106,6 +110,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-04-04T08:46:40.908Z
-Stopped at: Phase 3 context gathered
-Resume file: .planning/phases/03-matchmaking-data-pipeline/03-CONTEXT.md
+Last session: 2026-04-04T11:11:31.697Z
+Stopped at: Completed 03-02-PLAN.md
+Resume file: None
