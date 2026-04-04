@@ -84,11 +84,13 @@ Plans:
   2. Per-move evaluation data for any game can be retrieved as a centipawn curve over move number
   3. Opening statistics are available per engine, showing win/draw/loss rates classified by ECO code (A00-E99)
   4. Threefold repetition occurrences are detected and reported both during games (for adjudication) and after games (for analysis)
-**Plans**: TBD
+**Plans**: 4 plans
 
 Plans:
-- [ ] 04-01: TBD
-- [ ] 04-02: TBD
+- [ ] 04-01-PLAN.md — Analyzer scaffold, shared ORM extension (EngineRatingModel + processed_at), Alembic migration 0004, Wave 0 test stubs
+- [ ] 04-02-PLAN.md — Elo math module (inline, K=32, initial=1500) with full unit test coverage
+- [ ] 04-03-PLAN.md — ECO classifier with bundled Lichess CC0 TSV data + Zobrist hash lookup
+- [ ] 04-04-PLAN.md — Processor, backfill loop, FastAPI app, matchmaker push integration, Helm chart, Skaffold wiring
 
 ### Phase 5: API & Dashboard
 **Goal**: All arena data is accessible through a REST API and viewable through a web dashboard with live games, replay, standings, and cross-tables
@@ -133,6 +135,6 @@ Phases execute in numeric order: 1 -> 2 -> 3 -> 4 -> 5 -> 6
 | 1. Foundation & Infrastructure | 3/3 | Complete | 2026-04-03 |
 | 2. Engine Wrapping & Game Loop | 5/5 | Complete   | 2026-04-04 |
 | 3. Matchmaking & Data Pipeline | 0/4 | Planned | - |
-| 4. Analytics & Ratings | 0/2 | Not started | - |
+| 4. Analytics & Ratings | 0/4 | Planned | - |
 | 5. API & Dashboard | 0/3 | Not started | - |
 | 6. Service Mesh Observability | 0/2 | Not started | - |
