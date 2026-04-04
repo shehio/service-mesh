@@ -67,12 +67,13 @@ Plans:
   3. Game data is asynchronously synced from PostgreSQL to Elasticsearch and is queryable in ES within a reasonable delay
   4. Games can start from curated opening book positions (Polyglot .bin format) rather than only the standard starting position
   5. Syzygy 5-piece endgame tablebases are mounted as K8s volumes and configured for engine use via UCI SyzygyPath
-**Plans**: TBD
+**Plans**: 4 plans
 
 Plans:
-- [ ] 03-01: TBD
-- [ ] 03-02: TBD
-- [ ] 03-03: TBD
+- [ ] 03-01-PLAN.md — Matchmaker core modules: config, engine pool, scheduler, opening book, game subpackage (adapted from game-manager)
+- [ ] 03-02-PLAN.md — Data pipeline: SQLAlchemy ORM models, Alembic migrations, persistence layer, ES sync worker
+- [ ] 03-03-PLAN.md — Integration: main.py wiring, Dockerfile, Helm chart, chess-common volume support, Syzygy mounts, Skaffold/bootstrap updates
+- [ ] 03-04-PLAN.md — Deployment verification: deploy to K8s, run migrations, human checkpoint for end-to-end validation
 
 ### Phase 4: Analytics & Ratings
 **Goal**: Every game contributes to engine Elo ratings, and game data is analyzed for evaluation trends, opening patterns, and repetition occurrences
@@ -131,7 +132,7 @@ Phases execute in numeric order: 1 -> 2 -> 3 -> 4 -> 5 -> 6
 |-------|----------------|--------|-----------|
 | 1. Foundation & Infrastructure | 3/3 | Complete | 2026-04-03 |
 | 2. Engine Wrapping & Game Loop | 5/5 | Complete   | 2026-04-04 |
-| 3. Matchmaking & Data Pipeline | 0/3 | Not started | - |
+| 3. Matchmaking & Data Pipeline | 0/4 | Planned | - |
 | 4. Analytics & Ratings | 0/2 | Not started | - |
 | 5. API & Dashboard | 0/3 | Not started | - |
 | 6. Service Mesh Observability | 0/2 | Not started | - |
