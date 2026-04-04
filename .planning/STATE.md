@@ -3,14 +3,14 @@ gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
 status: executing
-stopped_at: Completed 03-01-PLAN.md
-last_updated: "2026-04-04T11:14:37.926Z"
+stopped_at: Completed 03-03-PLAN.md
+last_updated: "2026-04-04T11:39:45.755Z"
 last_activity: 2026-04-04
 progress:
   total_phases: 6
   completed_phases: 2
   total_plans: 12
-  completed_plans: 10
+  completed_plans: 11
   percent: 100
 ---
 
@@ -26,7 +26,7 @@ See: .planning/PROJECT.md (updated 2026-04-03)
 ## Current Position
 
 Phase: 03 (matchmaking-data-pipeline) — EXECUTING
-Plan: 3 of 4
+Plan: 4 of 4
 Status: Ready to execute
 Last activity: 2026-04-04
 
@@ -62,6 +62,7 @@ Progress: [██████████] 100%
 | Phase 02-engine-wrapping-game-loop P05 | 45min | 2 tasks | 10 files |
 | Phase 03 P02 | 10min | 2 tasks | 20 files |
 | Phase 03 P01 | 13min | 2 tasks | 15 files |
+| Phase 03 P03 | 17min | 2 tasks | 22 files |
 
 ## Accumulated Context
 
@@ -101,6 +102,9 @@ Recent decisions affecting current work:
 - [Phase 03]: Preserved game-manager code exactly for models/adjudication, only import paths changed
 - [Phase 03]: asyncio.Lock for engine pool atomicity (not Semaphore) -- need atomic check-and-set on multiple engines
 - [Phase 03]: Mocked chess.polyglot in tests to avoid dependency on real .bin book files
+- [Phase 03]: GNU Chess SyzygyPath omitted from ENGINE_OPTIONS (xboard, no Syzygy) but volume mounted for consistency
+- [Phase 03]: chess-common v0.2.0 with volume support; all engine Chart.yaml files updated
+- [Phase 03]: Matchmaker replaces game-manager in Skaffold and Helm; game-manager build/deploy removed
 
 ### Pending Todos
 
@@ -114,6 +118,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-04-04T11:14:37.924Z
-Stopped at: Completed 03-01-PLAN.md
+Last session: 2026-04-04T11:39:45.753Z
+Stopped at: Completed 03-03-PLAN.md
 Resume file: None

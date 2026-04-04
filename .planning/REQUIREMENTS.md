@@ -35,7 +35,7 @@ Requirements for initial release. Each maps to roadmap phases.
 - [x] **DATA-02**: Store per-move engine evaluation data (centipawn score, depth, PV line, nodes, NPS) alongside game records
 - [x] **DATA-03**: Sync game and analytics data to Elasticsearch for fast aggregation queries
 - [x] **DATA-04**: PostgreSQL is sole source of truth — Elasticsearch populated via async sync (no dual-write)
-- [ ] **DATA-05**: Syzygy endgame tablebase integration (5-piece) mounted as K8s volume, configured per engine via UCI SyzygyPath
+- [x] **DATA-05**: Syzygy endgame tablebase integration (5-piece) mounted as K8s volume, configured per engine via UCI SyzygyPath
 
 ### Analytics
 
@@ -131,7 +131,7 @@ Which phases cover which requirements. Updated during roadmap creation.
 | DATA-02 | Phase 3 | Complete |
 | DATA-03 | Phase 3 | Complete |
 | DATA-04 | Phase 3 | Complete |
-| DATA-05 | Phase 3 | Pending |
+| DATA-05 | Phase 3 | Complete |
 | ANLYT-01 | Phase 4 | Pending |
 | ANLYT-02 | Phase 4 | Pending |
 | ANLYT-03 | Phase 4 | Pending |
