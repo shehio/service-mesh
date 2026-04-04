@@ -24,10 +24,10 @@ Requirements for initial release. Each maps to roadmap phases.
 
 ### Matchmaking
 
-- [ ] **MATCH-01**: Continuous matchmaking service that rotates opponents automatically
-- [ ] **MATCH-02**: Round-robin pairing ensuring every engine plays every other engine equally
-- [ ] **MATCH-03**: Color alternation — each pairing plays equal white/black games for fair Elo
-- [ ] **MATCH-04**: Opening book support — start games from curated positions using Polyglot (.bin) or PGN opening books
+- [x] **MATCH-01**: Continuous matchmaking service that rotates opponents automatically
+- [x] **MATCH-02**: Round-robin pairing ensuring every engine plays every other engine equally
+- [x] **MATCH-03**: Color alternation — each pairing plays equal white/black games for fair Elo
+- [x] **MATCH-04**: Opening book support — start games from curated positions using Polyglot (.bin) or PGN opening books
 
 ### Data Storage
 
@@ -123,10 +123,10 @@ Which phases cover which requirements. Updated during roadmap creation.
 | GAME-03 | Phase 2 | Complete |
 | GAME-04 | Phase 2 | Complete |
 | GAME-05 | Phase 2 | Complete |
-| MATCH-01 | Phase 3 | Pending |
-| MATCH-02 | Phase 3 | Pending |
-| MATCH-03 | Phase 3 | Pending |
-| MATCH-04 | Phase 3 | Pending |
+| MATCH-01 | Phase 3 | Complete |
+| MATCH-02 | Phase 3 | Complete |
+| MATCH-03 | Phase 3 | Complete |
+| MATCH-04 | Phase 3 | Complete |
 | DATA-01 | Phase 3 | Complete |
 | DATA-02 | Phase 3 | Complete |
 | DATA-03 | Phase 3 | Complete |
