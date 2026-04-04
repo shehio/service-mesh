@@ -40,15 +40,15 @@ created: 2026-04-04
 
 | Task ID | Plan | Wave | Requirement | Test Type | Automated Command | File Exists | Status |
 |---------|------|------|-------------|-----------|-------------------|-------------|--------|
-| 04-01-T1 | 01 | 0 | ANLYT-01/03 (prereq) | scaffold | `test -f services/analyzer/pyproject.toml && test -f services/analyzer/Dockerfile && test -f services/analyzer/src/eco/data/__init__.py` | ❌ W0 create | ⬜ pending |
-| 04-01-T2 | 01 | 0 | ANLYT-01/03 (schema) | schema | `grep -q 'class EngineRatingModel(Base)' services/matchmaker/src/db/models.py && grep -q 'processed_at: Mapped\[datetime \| None\]' services/matchmaker/src/db/models.py` | ❌ W0 create | ⬜ pending |
-| 04-01-T3 | 01 | 0 | ANLYT-01/03 (migration+stubs) | schema+stub | `test -f services/matchmaker/alembic/versions/0004_engine_ratings_and_processed_at.py && test -f services/analyzer/tests/unit/test_elo.py && test -f services/analyzer/tests/unit/test_eco_classifier.py && test -f services/analyzer/tests/integration/test_processor.py && test -f services/matchmaker/tests/unit/test_analyzer_client.py && test -f services/matchmaker/tests/integration/test_phase4_regressions.py` | ❌ W0 create | ⬜ pending |
+| 04-01-T1 | 01 | 0 | ANLYT-01/03 (prereq) | scaffold | `test -f services/analyzer/pyproject.toml && test -f services/analyzer/Dockerfile && test -f services/analyzer/src/eco/data/__init__.py && grep -q '"ruff"' services/analyzer/pyproject.toml && grep -q '"mypy"' services/analyzer/pyproject.toml && grep -q 'asyncio_mode = "auto"' services/analyzer/pyproject.toml && ! grep -q 'tool.uv.sources' services/analyzer/pyproject.toml && ! grep -q 'COPY \.\./matchmaker' services/analyzer/Dockerfile && ! grep -q 'sed -i' services/analyzer/Dockerfile` | ❌ W0 create | ⬜ pending |
+| 04-01-T2 | 01 | 0 | ANLYT-01/03 (schema + duplicated ORM) | schema | `grep -q 'class EngineRatingModel(Base)' services/matchmaker/src/db/models.py && grep -q 'processed_at: Mapped\[datetime \| None\]' services/matchmaker/src/db/models.py && grep -q 'class EngineRatingModel(Base)' services/analyzer/src/db/models.py && grep -q 'DUPLICATED from services/matchmaker' services/analyzer/src/db/models.py` | ❌ W0 create | ⬜ pending |
+| 04-01-T3 | 01 | 0 | ANLYT-01/03 (migration+stubs+pytest-asyncio) | schema+stub | `grep -q 'asyncio_mode = "auto"' services/matchmaker/pyproject.toml && grep -q 'pytest-asyncio' services/matchmaker/pyproject.toml && test -f services/matchmaker/alembic/versions/0004_engine_ratings_and_processed_at.py && test -f services/analyzer/tests/unit/test_elo.py && test -f services/analyzer/tests/unit/test_eco_classifier.py && test -f services/analyzer/tests/integration/test_processor.py && test -f services/matchmaker/tests/unit/test_analyzer_client.py && test -f services/matchmaker/tests/integration/test_phase4_regressions.py` | ❌ W0 create | ⬜ pending |
 | 04-02-T1 | 02 | 1 | ANLYT-01 | unit (TDD) | `cd services/analyzer && uv run pytest tests/unit/test_elo.py -x -q` | Produced by this task | ⬜ pending |
 | 04-03-T1 | 03 | 1 | ANLYT-03 | data bundle | `test -f services/analyzer/src/eco/data/c.tsv && [ \"$(wc -l < services/analyzer/src/eco/data/c.tsv)\" -gt 100 ]` | Fetched | ⬜ pending |
 | 04-03-T2 | 03 | 1 | ANLYT-03 | unit (TDD) | `cd services/analyzer && uv run pytest tests/unit/test_eco_classifier.py -x -q` | Produced by this task | ⬜ pending |
 | 04-04-T1 | 04 | 2 | ANLYT-01 + ANLYT-03 | integration (TDD) | `cd services/analyzer && uv run pytest tests/integration/test_processor.py -x -q` | Produced by this task | ⬜ pending |
-| 04-04-T2 | 04 | 2 | ANLYT-01 wiring + ANLYT-02/04 regression | integration (TDD) | `cd services/analyzer && uv run pytest tests/ -x -q && cd ../matchmaker && uv run pytest tests/ -x -q` | Produced by this task | ⬜ pending |
-| 04-04-T3 | 04 | 2 | ANLYT-01/03 (deploy) | helm lint | `cd deploy/helm/analyzer && helm dependency update >/dev/null 2>&1; helm lint . && grep -q 'registry.localhost:5050/analyzer' skaffold.yaml && grep -q 'ANALYZER_URL' deploy/helm/matchmaker/values.yaml` | Produced by this task | ⬜ pending |
+| 04-04-T2 | 04 | 2 | ANLYT-01 wiring + ANLYT-02/04 regression | integration (TDD) | `cd services/matchmaker && uv run pytest tests/ -x -q` | Produced by this task | ⬜ pending |
+| 04-04-T3 | 04 | 2 | ANLYT-01/03 (deploy + clean Dockerfile) | helm lint | `cd deploy/helm/analyzer && helm dependency update >/dev/null 2>&1; helm lint . && grep -q 'registry.localhost:5050/analyzer' skaffold.yaml && grep -q 'context: services/analyzer' skaffold.yaml && grep -q 'ANALYZER_URL' deploy/helm/matchmaker/values.yaml && ! grep -q 'COPY \.\./matchmaker' services/analyzer/Dockerfile && ! grep -q 'sed -i' services/analyzer/Dockerfile` | Produced by this task | ⬜ pending |
 
 *Per-task map finalized by planner on 2026-04-04. Status: ⬜ pending · ✅ green · ❌ red · ⚠️ flaky*
 
@@ -56,7 +56,9 @@ created: 2026-04-04
 
 ## Wave 0 Requirements
 
-- [ ] `services/analyzer/pyproject.toml` — project scaffold + dev deps (pytest, pytest-asyncio, httpx, ruff, mypy)
+- [ ] `services/analyzer/pyproject.toml` — standalone project scaffold + dev deps (pytest, pytest-asyncio, ruff, mypy) with `asyncio_mode = "auto"`
+- [ ] `services/analyzer/src/db/models.py` — duplicated Base/GameModel/MoveModel/EngineRatingModel from matchmaker (revision 1, Blocker 1 fix)
+- [ ] `services/matchmaker/pyproject.toml` — verified to contain `asyncio_mode = "auto"` and `pytest-asyncio` (Blocker 2 fix)
 - [ ] `services/analyzer/tests/__init__.py`
 - [ ] `services/analyzer/tests/conftest.py` — shared fixtures (SimpleNamespace duck-typed game/move objects, in-memory session stub)
 - [ ] `services/analyzer/tests/unit/test_elo.py` — stubs for Elo expected-score + update formula (ANLYT-01)
