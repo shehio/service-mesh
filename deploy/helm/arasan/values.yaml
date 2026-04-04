@@ -44,4 +44,4 @@ env:
   - name: ENGINE_NAME
     value: "arasan"
   - name: ENGINE_OPTIONS
-    value: '{"Threads": "1", "Hash": "64"}'
+    value: '{"Threads": "1", "Hash": "64", "EvalFile": "/usr/local/bin/arasanv5-20251222.nnue"}'
