@@ -42,7 +42,7 @@ probes:
 
 env:
   - name: ENGINE_LIST
-    value: "stockfish=http://stockfish.chess-engines.svc.cluster.local:8000,ethereal=http://ethereal.chess-engines.svc.cluster.local:8000,gnuchess=http://gnuchess.chess-engines.svc.cluster.local:8000,arasan=http://arasan.chess-engines.svc.cluster.local:8000"
+    value: "stockfish=http://stockfish.chess-engines.svc.cluster.local:8000,ethereal=http://ethereal.chess-engines.svc.cluster.local:8000,gnuchess=http://gnuchess.chess-engines.svc.cluster.local:8000,arasan=http://arasan.chess-engines.svc.cluster.local:8000,lc0=http://lc0.chess-engines.svc.cluster.local:8000"
   - name: DEFAULT_MOVETIME
     value: "1000"
   - name: DRAW_SCORE_THRESHOLD

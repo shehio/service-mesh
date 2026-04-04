@@ -1,0 +1,47 @@
+# image.repository uses k3d-chess-registry:5050 (in-cluster pull address).
+# Skaffold pushes to registry.localhost:5050 (host push address).
+# Both resolve to the same k3d local registry.
+image:
+  repository: k3d-chess-registry:5050/lc0
+  tag: latest
+  pullPolicy: Always
+
+replicaCount: 1
+
+service:
+  type: ClusterIP
+  port: 8000
+  portName: http-api
+
+resources:
+  requests:
+    cpu: "200m"
+    memory: "384Mi"
+  limits:
+    memory: "768Mi"
+
+probes:
+  liveness:
+    path: /health
+    port: 8000
+    initialDelaySeconds: 15
+    periodSeconds: 15
+    failureThreshold: 3
+  readiness:
+    path: /health
+    port: 8000
+    initialDelaySeconds: 10
+    periodSeconds: 5
+    failureThreshold: 2
+  startup:
+    path: /health
+    port: 8000
+    initialDelaySeconds: 10
+    periodSeconds: 3
+    failureThreshold: 30
+
+env:
+  - name: ENGINE_NAME
+    value: "lc0"
+  - name: ENGINE_OPTIONS
+    value: '{"WeightsFile": "/usr/local/bin/lc0-net.pb.gz", "Threads": "1", "Backend": "eigen"}'

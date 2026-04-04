@@ -37,6 +37,7 @@ RUN groupadd -r -g 1001 app && useradd -r -u 1001 -g app app
 COPY --from=python-builder /usr/local/lib/python3.13/site-packages /usr/local/lib/python3.13/site-packages
 COPY --from=python-builder /usr/local/bin /usr/local/bin
 COPY --from=engine-builder /usr/local/bin/arasan /usr/local/bin/arasan
+COPY --from=engine-builder /arasan/network/*.nnue /usr/local/bin/
 
 WORKDIR /app
 COPY src/ ./src/
