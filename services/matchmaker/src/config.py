@@ -30,7 +30,7 @@ class Settings(BaseSettings):
     database_url: str = "postgresql+asyncpg://app:app@chess-db-rw.chess-infra.svc.cluster.local:5432/app"
 
     # Elasticsearch
-    elasticsearch_url: str = "http://chess-es-http.chess-infra.svc.cluster.local:9200"
+    elasticsearch_url: str = "http://chess-es-es-http.chess-infra.svc.cluster.local:9200"
     es_index_name: str = "chess-games"
 
     # Opening book

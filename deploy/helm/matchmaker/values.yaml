@@ -16,9 +16,9 @@ service:
 resources:
   requests:
     cpu: "100m"
-    memory: "256Mi"
+    memory: "384Mi"
   limits:
-    memory: "512Mi"
+    memory: "768Mi"
 
 probes:
   liveness:
@@ -63,7 +63,7 @@ env:
         name: chess-db-app
         key: uri
   - name: ELASTICSEARCH_URL
-    value: "http://chess-es-http.chess-infra.svc.cluster.local:9200"
+    value: "http://chess-es-es-http.chess-infra.svc.cluster.local:9200"
   - name: ES_INDEX_NAME
     value: "chess-games"
   - name: OPENING_BOOK_PATH

@@ -1,7 +1,16 @@
 """Async Alembic migration environment (per D-07 and Research async template)."""
 
 import asyncio
+import os
+import sys
 from logging.config import fileConfig
+from pathlib import Path
+
+# Ensure the matchmaker service root is on sys.path so `from src.db.models`
+# resolves when alembic runs from the CLI (alembic/ is a subdir of service root).
+_service_root = str(Path(__file__).resolve().parent.parent)
+if _service_root not in sys.path:
+    sys.path.insert(0, _service_root)
 
 from alembic import context
 from sqlalchemy import pool
@@ -13,6 +22,14 @@ from src.db.models import Base
 
 # Alembic Config object for .ini file access
 config = context.config
+
+# Allow DATABASE_URL env var to override alembic.ini sqlalchemy.url
+# Transform postgresql:// to postgresql+asyncpg:// if needed
+db_url = os.environ.get("DATABASE_URL")
+if db_url:
+    if db_url.startswith("postgresql://"):
+        db_url = db_url.replace("postgresql://", "postgresql+asyncpg://", 1)
+    config.set_main_option("sqlalchemy.url", db_url)
 
 # Set up Python logging from the config file
 if config.config_file_name is not None:

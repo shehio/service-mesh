@@ -127,12 +127,14 @@ async def _matchmaking_loop(
     logger.info("Matchmaking loop started with %d engines", pool.size)
 
     while True:
-        # Try to schedule as many concurrent games as possible
-        # Concurrent games = floor(free_engines / 2)
-        tasks: list[asyncio.Task] = []
+        # Schedule concurrent games: floor(free_engines / 2) pairs.
+        # Calculate max_games upfront to avoid infinite-loop from tasks
+        # that haven't yet acquired engines (create_task is lazy).
         free = await pool.free_count()
+        max_games = free // 2
 
-        while free >= 2:
+        tasks: list[asyncio.Task] = []
+        for _ in range(max_games):
             white_name, black_name = scheduler.next_pairing()
 
             task = asyncio.create_task(
@@ -148,7 +150,6 @@ async def _matchmaking_loop(
                 )
             )
             tasks.append(task)
-            free = await pool.free_count()
 
         if tasks:
             await asyncio.gather(*tasks, return_exceptions=True)
