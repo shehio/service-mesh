@@ -43,5 +43,18 @@ probes:
 env:
   - name: ENGINE_NAME
     value: "gnuchess"
+  # GNU Chess uses xboard protocol internally and does not support Syzygy tablebases.
+  # SyzygyPath omitted from ENGINE_OPTIONS but volume still mounted for consistency.
   - name: ENGINE_OPTIONS
     value: '{"Threads": "1", "Hash": "32"}'
+
+volumes:
+  - name: syzygy-tables
+    hostPath:
+      path: /data/syzygy
+      type: DirectoryOrCreate
+
+volumeMounts:
+  - name: syzygy-tables
+    mountPath: /data/syzygy
+    readOnly: true

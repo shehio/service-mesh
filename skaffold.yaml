@@ -35,8 +35,8 @@ build:
         dockerfile: Dockerfile.lc0
     # RubiChess excluded: engine binary crashes on ARM64
     # Crafty excluded: does not compile on ARM64 (x86-specific inline assembly)
-    - image: registry.localhost:5050/game-manager
-      context: services/game-manager
+    - image: registry.localhost:5050/matchmaker
+      context: services/matchmaker
       docker:
         dockerfile: Dockerfile
 deploy:
@@ -80,9 +80,9 @@ deploy:
           - deploy/helm/lc0/values.yaml
       # RubiChess excluded: engine binary crashes on ARM64
       # Crafty excluded: does not compile on ARM64 (x86-specific inline assembly)
-      - name: game-manager
-        chartPath: deploy/helm/game-manager
+      - name: matchmaker
+        chartPath: deploy/helm/matchmaker
         namespace: chess-services
         createNamespace: false
         valuesFiles:
-          - deploy/helm/game-manager/values.yaml
+          - deploy/helm/matchmaker/values.yaml

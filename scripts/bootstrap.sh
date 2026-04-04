@@ -76,6 +76,10 @@ if k3d cluster list 2>/dev/null | grep -q "$CLUSTER_NAME"; then
   info "  Cluster '$CLUSTER_NAME' already exists, skipping creation."
 else
   info "  Creating cluster '$CLUSTER_NAME' (1 server + 2 agents)..."
+  # --volume: Mount host Syzygy 5-piece endgame tablebases into all k3d nodes.
+  # Download tablebases to $HOME/chess-data/syzygy/ first (see: make download-syzygy).
+  # NOTE: Volume mounts only take effect at cluster creation time (Pitfall 2).
+  # Existing clusters need 'make down && make up' to pick up this change.
   k3d cluster create "$CLUSTER_NAME" \
     --servers 1 \
     --agents 2 \
@@ -83,6 +87,7 @@ else
     --port "8080:80@loadbalancer" \
     --port "8443:443@loadbalancer" \
     --k3s-arg "--disable=traefik@server:0" \
+    --volume "$HOME/chess-data/syzygy:/data/syzygy@all" \
     --wait
   info "  Cluster created successfully."
 fi

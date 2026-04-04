@@ -44,4 +44,15 @@ env:
   - name: ENGINE_NAME
     value: "lc0"
   - name: ENGINE_OPTIONS
-    value: '{"WeightsFile": "/usr/local/bin/lc0-net.pb.gz", "Threads": "1", "Backend": "eigen"}'
+    value: '{"WeightsFile": "/usr/local/bin/lc0-net.pb.gz", "Threads": "1", "Backend": "eigen", "SyzygyPath": "/data/syzygy"}'
+
+volumes:
+  - name: syzygy-tables
+    hostPath:
+      path: /data/syzygy
+      type: DirectoryOrCreate
+
+volumeMounts:
+  - name: syzygy-tables
+    mountPath: /data/syzygy
+    readOnly: true

@@ -2,4 +2,4 @@ apiVersion: v2
 name: chess-common
 description: Shared Helm library chart for Chess Engine Arena microservices
 type: library
-version: 0.1.0
+version: 0.2.0

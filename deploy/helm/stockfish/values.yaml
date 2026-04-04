@@ -44,4 +44,15 @@ env:
   - name: ENGINE_NAME
     value: "stockfish"
   - name: ENGINE_OPTIONS
-    value: '{"Threads": "1", "Hash": "128"}'
+    value: '{"Threads": "1", "Hash": "128", "SyzygyPath": "/data/syzygy"}'
+
+volumes:
+  - name: syzygy-tables
+    hostPath:
+      path: /data/syzygy
+      type: DirectoryOrCreate
+
+volumeMounts:
+  - name: syzygy-tables
+    mountPath: /data/syzygy
+    readOnly: true

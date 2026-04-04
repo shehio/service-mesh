@@ -1,0 +1,9 @@
+apiVersion: v2
+name: matchmaker
+description: Matchmaker service - continuous game orchestration with persistence
+type: application
+version: 0.1.0
+dependencies:
+  - name: chess-common
+    version: "0.2.0"
+    repository: "file://../chess-common"

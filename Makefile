@@ -1,6 +1,6 @@
 .DEFAULT_GOAL := help
 
-.PHONY: up down status logs clean resource-check help engine-logs game-logs engine-status game-status deploy-engines helm-deps
+.PHONY: up down status logs clean resource-check help engine-logs game-logs engine-status game-status deploy-engines helm-deps matchmaker-logs matchmaker-status download-syzygy db-migrate
 
 CLUSTER_NAME := chess-arena
 REGISTRY_NAME := k3d-chess-registry
@@ -75,7 +75,25 @@ deploy-engines: ## Build and deploy all engine services via Skaffold
 	@skaffold run --module chess-arena
 
 helm-deps: ## Update Helm chart dependencies (run after modifying Chart.yaml)
-	@for chart in stockfish ethereal gnuchess arasan rubichess crafty game-manager; do \
+	@for chart in stockfish ethereal gnuchess arasan lc0 matchmaker; do \
 		echo "Updating $$chart dependencies..."; \
 		helm dependency update deploy/helm/$$chart 2>/dev/null; \
 	done
+
+## Matchmaker management
+matchmaker-logs: ## Stream matchmaker logs
+	kubectl logs -f -n chess-services deploy/matchmaker
+
+matchmaker-status: ## Show matchmaker status endpoint
+	kubectl exec -n chess-services deploy/matchmaker -- curl -s http://localhost:8000/status | python3 -m json.tool
+
+download-syzygy: ## Download Syzygy 5-piece endgame tablebases (~1GB)
+	@mkdir -p $(HOME)/chess-data/syzygy
+	@echo "Downloading Syzygy 5-piece tablebases to $(HOME)/chess-data/syzygy..."
+	@echo "This downloads ~1GB of data. Tablebases are optional but improve engine endgame play."
+	@curl -L https://tablebase.lichess.ovh/tables/standard/3-4-5/ -o /tmp/syzygy.tar.zst || echo "Direct download not available. See: https://chess.massimilianogoi.com/download/tablebases/"
+	@echo "After downloading, place .rtbw and .rtbz files in $(HOME)/chess-data/syzygy/"
+	@echo "Then recreate cluster: make down && make up"
+
+db-migrate: ## Run Alembic migrations (port-forward PG first)
+	cd services/matchmaker && alembic upgrade head
