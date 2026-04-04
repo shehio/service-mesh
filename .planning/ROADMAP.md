@@ -13,7 +13,7 @@ This roadmap delivers a Kubernetes-native chess engine arena from infrastructure
 Decimal phases appear between their surrounding integers in numeric order.
 
 - [x] **Phase 1: Foundation & Infrastructure** - Local K8s cluster with Istio mesh, databases, and deployment scaffolding
-- [ ] **Phase 2: Engine Wrapping & Game Loop** - UCI engines running as microservices, playing complete games with correct adjudication
+- [x] **Phase 2: Engine Wrapping & Game Loop** - UCI engines running as microservices, playing complete games with correct adjudication (completed 2026-04-04)
 - [ ] **Phase 3: Matchmaking & Data Pipeline** - Continuous automated matchmaking with full game recording and persistence
 - [ ] **Phase 4: Analytics & Ratings** - Elo ratings, evaluation analysis, opening statistics, and repetition detection
 - [ ] **Phase 5: API & Dashboard** - REST API for programmatic access and web dashboard for viewing games, stats, and history
@@ -55,7 +55,7 @@ Plans:
 - [x] 02-02-PLAN.md — Game manager service with full adjudication logic (checkmate, stalemate, repetition, move rules, draw/resign adjudication)
 - [x] 02-03-PLAN.md — Helm charts for all 6 engine services
 - [x] 02-04-PLAN.md — Game manager Helm chart, Skaffold config for all services, Makefile targets
-- [ ] 02-05-PLAN.md — Deployment verification and human checkpoint for end-to-end game execution
+- [x] 02-05-PLAN.md — Deployment verification and human checkpoint for end-to-end game execution
 
 ### Phase 3: Matchmaking & Data Pipeline
 **Goal**: Engines play continuously through automated matchmaking while every game is recorded in PostgreSQL and synced to Elasticsearch
@@ -130,7 +130,7 @@ Phases execute in numeric order: 1 -> 2 -> 3 -> 4 -> 5 -> 6
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
 | 1. Foundation & Infrastructure | 3/3 | Complete | 2026-04-03 |
-| 2. Engine Wrapping & Game Loop | 0/5 | Planned | - |
+| 2. Engine Wrapping & Game Loop | 5/5 | Complete   | 2026-04-04 |
 | 3. Matchmaking & Data Pipeline | 0/3 | Not started | - |
 | 4. Analytics & Ratings | 0/2 | Not started | - |
 | 5. API & Dashboard | 0/3 | Not started | - |

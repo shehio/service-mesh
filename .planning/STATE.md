@@ -2,15 +2,15 @@
 gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
-status: executing
-stopped_at: Completed 02-03-PLAN.md
-last_updated: "2026-04-03T16:47:22.268Z"
-last_activity: 2026-04-03
+status: verifying
+stopped_at: Completed 02-05-PLAN.md
+last_updated: "2026-04-04T07:32:57.621Z"
+last_activity: 2026-04-04
 progress:
   total_phases: 6
-  completed_phases: 1
+  completed_phases: 2
   total_plans: 8
-  completed_plans: 7
+  completed_plans: 8
   percent: 100
 ---
 
@@ -27,8 +27,8 @@ See: .planning/PROJECT.md (updated 2026-04-03)
 
 Phase: 02 (engine-wrapping-game-loop) — EXECUTING
 Plan: 5 of 5
-Status: Ready to execute
-Last activity: 2026-04-03
+Status: Phase complete — ready for verification
+Last activity: 2026-04-04
 
 Progress: [██████████] 100%
 
@@ -59,6 +59,7 @@ Progress: [██████████] 100%
 | Phase 02 P02 | 5min | 2 tasks | 7 files |
 | Phase 02 P04 | 2min | 2 tasks | 35 files |
 | Phase 02 P03 | 2min | 1 tasks | 24 files |
+| Phase 02-engine-wrapping-game-loop P05 | 45min | 2 tasks | 10 files |
 
 ## Accumulated Context
 
@@ -90,6 +91,8 @@ Recent decisions affecting current work:
 - [Phase 02]: ENGINE_LIST uses full K8s DNS names for cross-namespace resolution
 - [Phase 02]: All adjudication thresholds exposed as env vars in game-manager Helm values
 - [Phase 02]: Engine memory limits tiered: Stockfish 512Mi, Ethereal/Arasan/RubiChess 384Mi, GNU Chess/Crafty 256Mi
+- [Phase 02-engine-wrapping-game-loop]: RubiChess/Crafty removed from roster (ARM64 incompatible); Lc0 CPU backend added as neural network engine replacement
+- [Phase 02-engine-wrapping-game-loop]: Arasan NNUE weights file embedded in Docker image; EvalFile set via UCI option on engine init
 
 ### Pending Todos
 
@@ -103,6 +106,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-04-03T16:47:22.264Z
-Stopped at: Completed 02-03-PLAN.md
+Last session: 2026-04-04T07:32:57.617Z
+Stopped at: Completed 02-05-PLAN.md
 Resume file: None
