@@ -2,15 +2,15 @@
 gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
-status: executing
-stopped_at: Completed 03-03-PLAN.md
-last_updated: "2026-04-04T11:39:45.755Z"
+status: verifying
+stopped_at: "Completed 03-04-PLAN.md (checkpoint:human-verify pending)"
+last_updated: "2026-04-04T12:54:12.841Z"
 last_activity: 2026-04-04
 progress:
   total_phases: 6
-  completed_phases: 2
+  completed_phases: 3
   total_plans: 12
-  completed_plans: 11
+  completed_plans: 12
   percent: 100
 ---
 
@@ -27,7 +27,7 @@ See: .planning/PROJECT.md (updated 2026-04-03)
 
 Phase: 03 (matchmaking-data-pipeline) — EXECUTING
 Plan: 4 of 4
-Status: Ready to execute
+Status: Phase complete — ready for verification
 Last activity: 2026-04-04
 
 Progress: [██████████] 100%
@@ -63,6 +63,7 @@ Progress: [██████████] 100%
 | Phase 03 P02 | 10min | 2 tasks | 20 files |
 | Phase 03 P01 | 13min | 2 tasks | 15 files |
 | Phase 03 P03 | 17min | 2 tasks | 22 files |
+| Phase 03 P04 | 55min | 1 tasks | 13 files |
 
 ## Accumulated Context
 
@@ -105,6 +106,9 @@ Recent decisions affecting current work:
 - [Phase 03]: GNU Chess SyzygyPath omitted from ENGINE_OPTIONS (xboard, no Syzygy) but volume mounted for consistency
 - [Phase 03]: chess-common v0.2.0 with volume support; all engine Chart.yaml files updated
 - [Phase 03]: Matchmaker replaces game-manager in Skaffold and Helm; game-manager build/deploy removed
+- [Phase 03]: Matchmaker memory limit 768Mi (512Mi caused OOMKill from asyncio+httpx+SQLAlchemy)
+- [Phase 03]: Bounded concurrent scheduling: max_games = free_count // 2 upfront (prevents infinite task loop)
+- [Phase 03]: ES URL pattern: chess-es-es-http (ECK names: {cluster}-es-{service})
 
 ### Pending Todos
 
@@ -118,6 +122,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-04-04T11:39:45.753Z
-Stopped at: Completed 03-03-PLAN.md
+Last session: 2026-04-04T12:54:12.837Z
+Stopped at: Completed 03-04-PLAN.md (checkpoint:human-verify pending)
 Resume file: None

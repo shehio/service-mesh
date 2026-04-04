@@ -73,7 +73,7 @@ Plans:
 - [x] 03-01-PLAN.md — Matchmaker core modules: config, engine pool, scheduler, opening book, game subpackage (adapted from game-manager)
 - [x] 03-02-PLAN.md — Data pipeline: SQLAlchemy ORM models, Alembic migrations, persistence layer, ES sync worker
 - [x] 03-03-PLAN.md — Integration: main.py wiring, Dockerfile, Helm chart, chess-common volume support, Syzygy mounts, Skaffold/bootstrap updates
-- [ ] 03-04-PLAN.md — Deployment verification: deploy to K8s, run migrations, human checkpoint for end-to-end validation
+- [x] 03-04-PLAN.md — Deployment verification: deploy to K8s, run migrations, human checkpoint for end-to-end validation
 
 ### Phase 4: Analytics & Ratings
 **Goal**: Every game contributes to engine Elo ratings, and game data is analyzed for evaluation trends, opening patterns, and repetition occurrences
