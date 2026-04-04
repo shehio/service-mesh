@@ -17,12 +17,12 @@ Engines play each other continuously and every game is recorded, analyzed, and q
 - [x] Local Kubernetes deployment (k3d) with Istio ambient mode — Validated in Phase 1: Foundation & Infrastructure
 - [x] Istio/Envoy service mesh with mTLS between all namespaces — Validated in Phase 1: Foundation & Infrastructure
 - [x] PostgreSQL and Elasticsearch deployed and accessible within the mesh — Validated in Phase 1: Foundation & Infrastructure
+- [x] Wrap 5 chess engines (Stockfish, Ethereal, GNU Chess, Arasan, Lc0) as containerized microservices — Validated in Phase 2: Engine Wrapping & Game Loop
+- [x] Complete game orchestration with all adjudication conditions — Validated in Phase 2: Engine Wrapping & Game Loop
 
 ### Active
 
 <!-- Current scope. Building toward these. -->
-
-- [ ] Wrap 5-6 existing chess engines (Stockfish, Lc0, Komodo, etc.) as containerized microservices
 - [ ] Continuous matchmaking — engines rotate opponents and play non-stop
 - [ ] Record all games (moves, results, metadata) in PostgreSQL
 - [ ] Store analytics data in Elasticsearch for fast querying
@@ -91,4 +91,4 @@ This document evolves at phase transitions and milestone boundaries.
 4. Update Context with current state
 
 ---
-*Last updated: 2026-04-03 after Phase 1 completion*
+*Last updated: 2026-04-04 after Phase 2 completion*
