@@ -102,13 +102,15 @@ Plans:
   3. PGN files can be downloaded for individual games and exported in bulk via the API
   4. Web dashboard shows a live game in progress with board visualization, engine names, move list, and eval bar, plus a multi-game view when concurrent games are running
   5. Users can browse completed games and replay them move-by-move with a chessboard, and view Elo standings and head-to-head cross-tables
-**Plans**: TBD
+**Plans**: 5 plans
 **UI hint**: yes
 
 Plans:
-- [ ] 05-01: TBD
-- [ ] 05-02: TBD
-- [ ] 05-03: TBD
+- [ ] 05-01-api-scaffold-pg-endpoints-PLAN.md — Wave 1: services/api/ scaffold cloned from analyzer + Dockerfile + PG-backed routers (game detail, single PGN, standings, cross-table, openings)
+- [ ] 05-02-games-list-live-games-PLAN.md — Wave 2: matchmaker LiveGameRegistry + /live-games + api ES-backed games list + bulk streaming PGN export + live-games proxy router
+- [ ] 05-03-dashboard-scaffold-PLAN.md — Wave 1: services/dashboard/ Vite 6 + React 19 + TS 5 + Tailwind 4 + Vitest scaffold + ChessBoardViewer wrapper + router shell + api hook layer
+- [ ] 05-04-dashboard-pages-PLAN.md — Wave 2: 5 real page components (Live, Games list, Game detail, Standings, Cross-table) + LiveGameTile + ReplayControls + EvalChart
+- [ ] 05-05-deployment-verification-PLAN.md — Wave 3: dashboard Dockerfile (nginx:alpine) + api/dashboard Helm charts + Skaffold + Istio HTTPRoute replacement + Makefile smoke-phase5 + human checkpoint
 
 ### Phase 6: Service Mesh Observability
 **Goal**: Full Istio observability stack with distributed tracing per game lifecycle, custom metrics dashboards, and production-grade traffic management
