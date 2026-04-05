@@ -46,19 +46,19 @@ Requirements for initial release. Each maps to roadmap phases.
 
 ### Dashboard
 
-- [ ] **DASH-01**: Web dashboard showing live game in progress with board, engine names, move list, and eval bar
-- [ ] **DASH-02**: Game replay — browse completed games and step through moves with chessboard visualization
+- [x] **DASH-01**: Web dashboard showing live game in progress with board, engine names, move list, and eval bar
+- [x] **DASH-02**: Game replay — browse completed games and step through moves with chessboard visualization
 - [ ] **DASH-03**: Elo standings page showing all engine ratings and rankings
-- [ ] **DASH-04**: Multi-game view showing multiple boards simultaneously when concurrent games are running
+- [x] **DASH-04**: Multi-game view showing multiple boards simultaneously when concurrent games are running
 - [ ] **DASH-05**: Head-to-head cross table showing W-D-L records between all engine pairs
 
 ### API
 
 - [ ] **API-01**: REST API to list games with pagination, filter by engine, date range, opening, and result
-- [ ] **API-02**: REST API to get game details including PGN, moves, and per-move evaluations
-- [ ] **API-03**: REST API to get engine ratings, standings, and rating history
-- [ ] **API-04**: REST API to get opening statistics and cross-table data
-- [ ] **API-05**: PGN download endpoint for individual games and bulk export
+- [x] **API-02**: REST API to get game details including PGN, moves, and per-move evaluations
+- [x] **API-03**: REST API to get engine ratings, standings, and rating history
+- [x] **API-04**: REST API to get opening statistics and cross-table data
+- [x] **API-05**: PGN download endpoint for individual games and bulk export
 
 ### Infrastructure
 
@@ -137,14 +137,14 @@ Which phases cover which requirements. Updated during roadmap creation.
 | ANLYT-03 | Phase 4 | Complete |
 | ANLYT-04 | Phase 4 | Complete |
 | API-01 | Phase 5 | Pending |
-| API-02 | Phase 5 | Pending |
-| API-03 | Phase 5 | Pending |
-| API-04 | Phase 5 | Pending |
-| API-05 | Phase 5 | Pending |
-| DASH-01 | Phase 5 | Pending |
-| DASH-02 | Phase 5 | Pending |
+| API-02 | Phase 5 | Complete |
+| API-03 | Phase 5 | Complete |
+| API-04 | Phase 5 | Complete |
+| API-05 | Phase 5 | Complete |
+| DASH-01 | Phase 5 | Complete |
+| DASH-02 | Phase 5 | Complete |
 | DASH-03 | Phase 5 | Pending |
-| DASH-04 | Phase 5 | Pending |
+| DASH-04 | Phase 5 | Complete |
 | DASH-05 | Phase 5 | Pending |
 | INFRA-04 | Phase 6 | Pending |
 | INFRA-05 | Phase 6 | Pending |

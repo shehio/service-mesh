@@ -3,14 +3,14 @@ gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
 status: executing
-stopped_at: Phase 5 context gathered
-last_updated: "2026-04-05T11:58:50.635Z"
-last_activity: 2026-04-05
+stopped_at: Completed 05-01-api-scaffold-pg-endpoints-PLAN.md
+last_updated: "2026-04-05T16:16:09.170Z"
+last_activity: 2026-04-05 -- Phase 05 execution started
 progress:
   total_phases: 6
   completed_phases: 4
-  total_plans: 16
-  completed_plans: 16
+  total_plans: 21
+  completed_plans: 18
   percent: 100
 ---
 
@@ -21,14 +21,14 @@ progress:
 See: .planning/PROJECT.md (updated 2026-04-03)
 
 **Core value:** Engines play each other continuously and every game is recorded, analyzed, and queryable
-**Current focus:** Phase 04 — analytics-ratings
+**Current focus:** Phase 05 — api-dashboard
 
 ## Current Position
 
-Phase: 5
-Plan: Not started
-Status: Ready to execute
-Last activity: 2026-04-05
+Phase: 05 (api-dashboard) — EXECUTING
+Plan: 1 of 5
+Status: Executing Phase 05
+Last activity: 2026-04-05 -- Phase 05 execution started
 
 Progress: [██████████] 100%
 
@@ -68,6 +68,8 @@ Progress: [██████████] 100%
 | Phase 04-analytics-ratings P02 | 3m | 1 tasks | 2 files |
 | Phase 04 P03 | 3min | 2 tasks | 7 files |
 | Phase 04-analytics-ratings P04 | 13min | 3 tasks | 20 files |
+| Phase 05-api-dashboard P01 | 90min | 3 tasks | 22 files |
+| Phase 05-api-dashboard P03 | 80min | 3 tasks | 24 files |
 
 ## Accumulated Context
 
@@ -123,6 +125,9 @@ Recent decisions affecting current work:
 - [Phase 04-analytics-ratings]: FastAPI lifespan pre-seeds engine_ratings via pg_insert(...).on_conflict_do_nothing() from ENGINE_LIST; _get_or_create_rating stays as fallback for engines not in pre-seed list
 - [Phase 04-analytics-ratings]: Matchmaker push is fire-and-forget: 2s httpx timeout, WARN log + swallow on failure, never retried — backfill loop with asyncio.Lock is the retry path per D-05
 - [Phase 04-analytics-ratings]: /ingest returns 202 Accepted and schedules processing via asyncio.create_task + _safe_process wrapper that swallows exceptions; backlog recovery is via the backfill tick loop
+- [Phase 05]: 05-01: api/ dockerfile is alembic-free; matchmaker remains sole Alembic chain owner (Pitfall 2 avoided)
+- [Phase 05]: 05-01: api db/models.py is a verbatim clone of matchmaker with DRIFT WARNING docstring (mirrors analyzer Phase 4 pattern)
+- [Phase 05]: 05-01: standings rank computed in Python (enumerate) not SQL window function — fewer rows, simpler, current-only per CONTEXT.md D-05
 
 ### Pending Todos
 
@@ -136,6 +141,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-04-05T11:58:50.621Z
-Stopped at: Phase 5 context gathered
-Resume file: .planning/phases/05-api-dashboard/05-CONTEXT.md
+Last session: 2026-04-05T16:14:08.072Z
+Stopped at: Completed 05-01-api-scaffold-pg-endpoints-PLAN.md
+Resume file: None
