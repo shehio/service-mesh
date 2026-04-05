@@ -22,14 +22,15 @@ Engines play each other continuously and every game is recorded, analyzed, and q
 - [x] Continuous matchmaking — engines rotate opponents and play non-stop — Validated in Phase 3: Matchmaking & Data Pipeline
 - [x] Record all games (moves, results, metadata) in PostgreSQL — Validated in Phase 3: Matchmaking & Data Pipeline
 - [x] Store analytics data in Elasticsearch for fast querying — Validated in Phase 3: Matchmaking & Data Pipeline
+- [x] Threefold repetition detection during and after games — Validated in Phase 4: Analytics & Ratings
+- [x] Per-move engine evaluation scores (centipawn data retrievable per move) — Validated in Phase 4: Analytics & Ratings
+- [x] Elo rating system tracking engine strength over time — Validated in Phase 4: Analytics & Ratings
+- [x] Opening statistics — ECO classification per game, win/draw/loss tracking per engine — Validated in Phase 4: Analytics & Ratings
 
 ### Active
 
 <!-- Current scope. Building toward these. -->
-- [ ] Threefold repetition detection during and after games
-- [ ] Per-move engine evaluation scores and blunder detection
-- [ ] Elo rating system tracking engine strength over time
-- [ ] Opening statistics — which openings lead to wins/draws/losses per engine
+- [ ] Blunder detection (post-game reference-engine analysis — ANLYT-06, deferred from Phase 4)
 - [ ] Game replay — browse and replay recorded games move-by-move
 - [ ] Web dashboard for watching games, viewing stats, and browsing history
 - [ ] REST API for programmatic access and automation
@@ -91,4 +92,4 @@ This document evolves at phase transitions and milestone boundaries.
 4. Update Context with current state
 
 ---
-*Last updated: 2026-04-04 after Phase 3 completion*
+*Last updated: 2026-04-05 after Phase 4 completion (analytics service deployed, Elo + ECO live on k3d)*
