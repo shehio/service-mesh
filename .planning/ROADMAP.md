@@ -16,7 +16,7 @@ Decimal phases appear between their surrounding integers in numeric order.
 - [x] **Phase 2: Engine Wrapping & Game Loop** - UCI engines running as microservices, playing complete games with correct adjudication (completed 2026-04-04)
 - [ ] **Phase 3: Matchmaking & Data Pipeline** - Continuous automated matchmaking with full game recording and persistence
 - [ ] **Phase 4: Analytics & Ratings** - Elo ratings, evaluation analysis, opening statistics, and repetition detection
-- [ ] **Phase 5: API & Dashboard** - REST API for programmatic access and web dashboard for viewing games, stats, and history
+- [x] **Phase 5: API & Dashboard** - REST API for programmatic access and web dashboard for viewing games, stats, and history (completed 2026-04-05)
 - [ ] **Phase 6: Service Mesh Observability** - Distributed tracing, metrics dashboards, circuit breaking, and traffic management
 
 ## Phase Details
