@@ -1,0 +1,56 @@
+# image.repository uses k3d-chess-registry:5050 (in-cluster pull address).
+# Skaffold pushes to registry.localhost:5050 (host push address).
+# Both resolve to the same k3d local registry.
+image:
+  repository: k3d-chess-registry:5050/api
+  tag: latest
+  pullPolicy: Always
+
+replicaCount: 1
+
+service:
+  type: ClusterIP
+  port: 8080
+  portName: http-api
+
+resources:
+  requests:
+    cpu: "50m"
+    memory: "256Mi"
+  limits:
+    memory: "512Mi"
+
+probes:
+  liveness:
+    path: /health
+    port: 8080
+    initialDelaySeconds: 15
+    periodSeconds: 15
+    failureThreshold: 3
+  readiness:
+    path: /ready
+    port: 8080
+    initialDelaySeconds: 10
+    periodSeconds: 5
+    failureThreshold: 3
+  startup:
+    path: /health
+    port: 8080
+    initialDelaySeconds: 5
+    periodSeconds: 3
+    failureThreshold: 30
+
+env:
+  - name: DATABASE_URL
+    valueFrom:
+      secretKeyRef:
+        name: chess-db-app
+        key: uri
+  - name: ELASTICSEARCH_URL
+    value: "http://chess-es-es-http.chess-infra.svc.cluster.local:9200"
+  - name: ES_INDEX_NAME
+    value: "chess-games"
+  - name: MATCHMAKER_URL
+    value: "http://matchmaker.chess-services.svc.cluster.local:8000"
+  - name: MAX_BULK_PGN_GAMES
+    value: "10000"

@@ -1,0 +1,6 @@
+dependencies:
+- name: chess-common
+  repository: file://../chess-common
+  version: 0.2.0
+digest: sha256:1779c215dd86d3a9ecfa3532cedb4beb9d31770f14ae6442efdad3c63e77f8e0
+generated: "2026-04-05T18:30:21.247854+01:00"
