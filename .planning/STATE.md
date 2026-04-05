@@ -3,14 +3,14 @@ gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
 status: executing
-stopped_at: Completed 04-01-PLAN.md (Wave 0 scaffold)
-last_updated: "2026-04-05T06:53:08.389Z"
+stopped_at: Completed 04-03-PLAN.md (ECO classifier, parallel wave 1)
+last_updated: "2026-04-05T07:01:20.959Z"
 last_activity: 2026-04-05
 progress:
   total_phases: 6
   completed_phases: 3
   total_plans: 16
-  completed_plans: 13
+  completed_plans: 15
   percent: 100
 ---
 
@@ -26,7 +26,7 @@ See: .planning/PROJECT.md (updated 2026-04-03)
 ## Current Position
 
 Phase: 04 (analytics-ratings) — EXECUTING
-Plan: 2 of 4
+Plan: 3 of 4
 Status: Ready to execute
 Last activity: 2026-04-05
 
@@ -65,6 +65,8 @@ Progress: [██████████] 100%
 | Phase 03 P03 | 17min | 2 tasks | 22 files |
 | Phase 03 P04 | 55min | 1 tasks | 13 files |
 | Phase 04 P01 | 5min | 3 tasks | 21 files |
+| Phase 04-analytics-ratings P02 | 3m | 1 tasks | 2 files |
+| Phase 04 P03 | 3min | 2 tasks | 7 files |
 
 ## Accumulated Context
 
@@ -113,6 +115,9 @@ Recent decisions affecting current work:
 - [Phase 04]: Analyzer is a standalone Python package — ORM duplicated into services/analyzer/src/db/models.py with drift-warning docstring; no uv path dep, no cross-service Docker COPY (Phase 4 Plan 01 revision 1)
 - [Phase 04]: Matchmaker owns canonical Phase 4 schema and Alembic chain (D-07); analyzer never runs alembic upgrade
 - [Phase 04]: Alembic 0004 uses a partial index WHERE processed_at IS NULL so the backfill queue index stays small after catch-up
+- [Phase 04-analytics-ratings]: Inlined ~100 LOC Elo math in services/analyzer/src/elo.py instead of pulling elote dep (Glicko-2 out of scope, 30-line formula)
+- [Phase 04-analytics-ratings]: EloUpdate is a frozen dataclass with integer ratings/deltas — no float leaks into the INTEGER DB column per D-07
+- [Phase 04]: 04-03: ECO classification uses bundled Lichess chess-openings CC0 TSVs (3663 entries, ~370KB) indexed by chess.polyglot.zobrist_hash; classify() walks mainline moves with last-match-wins for longest-prefix hierarchical classification. Startup: 604ms.
 
 ### Pending Todos
 
@@ -126,6 +131,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-04-05T06:52:44.905Z
-Stopped at: Completed 04-01-PLAN.md (Wave 0 scaffold)
+Last session: 2026-04-05T07:01:20.955Z
+Stopped at: Completed 04-03-PLAN.md (ECO classifier, parallel wave 1)
 Resume file: None

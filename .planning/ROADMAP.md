@@ -88,8 +88,8 @@ Plans:
 
 Plans:
 - [x] 04-01-PLAN.md — Analyzer scaffold, shared ORM extension (EngineRatingModel + processed_at), Alembic migration 0004, Wave 0 test stubs
-- [ ] 04-02-PLAN.md — Elo math module (inline, K=32, initial=1500) with full unit test coverage
-- [ ] 04-03-PLAN.md — ECO classifier with bundled Lichess CC0 TSV data + Zobrist hash lookup
+- [x] 04-02-PLAN.md — Elo math module (inline, K=32, initial=1500) with full unit test coverage
+- [x] 04-03-PLAN.md — ECO classifier with bundled Lichess CC0 TSV data + Zobrist hash lookup
 - [ ] 04-04-PLAN.md — Processor, backfill loop, FastAPI app, matchmaker push integration, Helm chart, Skaffold wiring
 
 ### Phase 5: API & Dashboard
