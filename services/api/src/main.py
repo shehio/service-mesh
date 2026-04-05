@@ -86,8 +86,14 @@ app.include_router(live.router, prefix="/api/v1")
 
 
 @app.get("/health")
+@app.get("/api/v1/health")
 async def health():
-    """Liveness probe — returns 200 as long as the process is alive."""
+    """Liveness probe — returns 200 as long as the process is alive.
+
+    Exposed at both `/health` (Kubernetes in-pod liveness probe) and
+    `/api/v1/health` (public smoke checks via the Istio HTTPRoute, which
+    path-matches `/api/*` without rewriting — see k8s/istio/httproute.yaml).
+    """
     return {"status": "ok", "service": "api"}
 
 

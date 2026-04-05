@@ -100,18 +100,20 @@ apply-phase5-routes: ## Apply Phase 5 Istio HTTPRoutes (api + dashboard)
 
 smoke-phase5: ## Smoke test Phase 5 endpoints via Istio Gateway (requires active cluster)
 	@echo "=== Phase 5 Smoke Test ==="
-	@GATEWAY_IP=$$(kubectl get svc -n istio-system -l istio=ingressgateway -o jsonpath='{.items[0].status.loadBalancer.ingress[0].ip}' 2>/dev/null); \
-	if [ -z "$$GATEWAY_IP" ]; then \
-	  GATEWAY_IP=$$(kubectl get svc -n istio-system -l istio=ingressgateway -o jsonpath='{.items[0].spec.clusterIP}' 2>/dev/null); \
-	fi; \
-	if [ -z "$$GATEWAY_IP" ]; then \
-	  echo "Could not determine Istio Gateway IP — using port-forward fallback"; \
-	  kubectl port-forward -n istio-system svc/istio-ingressgateway 18080:80 >/dev/null 2>&1 & PF_PID=$$!; \
-	  sleep 2; \
-	  GATEWAY_URL=http://localhost:18080; \
-	else \
-	  GATEWAY_URL=http://$$GATEWAY_IP; \
-	fi; \
+	@# This cluster uses the Gateway API Istio binding, so the ingress Service
+	@# is named `<gateway-name>-istio` (here `chess-gateway-istio`), not the
+	@# legacy `istio-ingressgateway` label from sidecar-mode installs. Discover
+	@# it by querying the Gateway CR instead of hard-coding a label.
+	@# On k3d the LoadBalancer ingress addresses are Docker bridge node IPs
+	@# (172.19.x.x) that macOS hosts cannot reach directly — so always
+	@# port-forward the Gateway Service. The Service is named after the
+	@# Gateway CR (<gateway-name>-istio) in Gateway API mode.
+	@GW_SVC=$$(kubectl get gateway -n istio-system chess-gateway -o jsonpath='{.metadata.name}-istio' 2>/dev/null); \
+	if [ -z "$$GW_SVC" ]; then GW_SVC=chess-gateway-istio; fi; \
+	kubectl port-forward -n istio-system svc/$$GW_SVC 18080:80 >/dev/null 2>&1 & PF_PID=$$!; \
+	trap "kill $$PF_PID 2>/dev/null || true" EXIT INT TERM; \
+	sleep 3; \
+	GATEWAY_URL=http://localhost:18080; \
 	echo "Gateway: $$GATEWAY_URL"; \
 	echo ""; \
 	echo "--- /api/v1/health ---"; \
