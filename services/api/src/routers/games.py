@@ -1,12 +1,18 @@
-"""Games router — detail + single-game PGN.
+"""Games router — list (ES), detail (PG), single PGN, bulk PGN export (PG stream).
 
-The list endpoint (`GET /games`) and bulk PGN export live in plan 05-02.
+Routes are ordered so FastAPI matches the most specific path first:
+  1. GET /games              — ES-backed paginated list (plan 05-02)
+  2. GET /games/{game_id}    — PG-backed detail with moves (plan 05-01)
+  3. GET /games/{game_id}/pgn — single PGN download (plan 05-01)
+The bulk export at /games/export.pgn is added in plan 05-02 Task 3 and must
+be declared BEFORE /games/{game_id} so "export.pgn" is not parsed as a UUID.
 """
 from __future__ import annotations
 
 import uuid
+from typing import Optional
 
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, Query, Request
 from fastapi.responses import PlainTextResponse
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -14,9 +20,100 @@ from sqlalchemy.orm import selectinload
 
 from src.db.models import GameModel
 from src.db.session import get_session
-from src.schemas.games import GameDetail, MoveOut
+from src.es.queries import build_games_query
+from src.schemas.games import GameDetail, GameSummary, MoveOut, PaginatedGames
 
 router = APIRouter(tags=["games"])
+
+
+@router.get("/games", response_model=PaginatedGames)
+async def list_games(
+    request: Request,
+    engine: Optional[str] = Query(None, description="Filter by engine name (white or black)"),
+    date_from: Optional[str] = Query(None, description="ISO8601 completed_at lower bound"),
+    date_to: Optional[str] = Query(None, description="ISO8601 completed_at upper bound"),
+    opening_eco: Optional[str] = Query(None, description="ECO code, e.g. C20"),
+    result: Optional[str] = Query(None, description="1-0, 0-1, 1/2-1/2"),
+    offset: int = Query(0, ge=0),
+    limit: int = Query(50, ge=1, le=200),
+    source: str = Query("es", pattern="^(es|pg)$", description="es (default) or pg fallback"),
+    session: AsyncSession = Depends(get_session),
+) -> PaginatedGames:
+    """Paginated game list with filters (API-01).
+
+    Default source is Elasticsearch (fast aggregation). `?source=pg` reads
+    from Postgres authoritatively — use when ES sync lag is suspected
+    (RESEARCH.md Pitfall 3). PG path loads summary columns only; no
+    selectinload on moves (Pitfall 4).
+    """
+    if source == "pg":
+        # Minimal PG fallback: summary columns only
+        stmt = (
+            select(
+                GameModel.id,
+                GameModel.white,
+                GameModel.black,
+                GameModel.result,
+                GameModel.termination,
+                GameModel.move_count,
+                GameModel.opening_eco,
+                GameModel.started_at,
+                GameModel.completed_at,
+            )
+            .order_by(GameModel.completed_at.desc())
+            .offset(offset)
+            .limit(limit)
+        )
+        rows = (await session.execute(stmt)).all()
+        items = [
+            GameSummary(
+                id=r.id,
+                white=r.white,
+                black=r.black,
+                result=r.result,
+                termination=r.termination,
+                move_count=r.move_count,
+                opening_eco=r.opening_eco,
+                started_at=r.started_at,
+                completed_at=r.completed_at,
+            )
+            for r in rows
+        ]
+        from sqlalchemy import func  # local import keeps top-of-file imports lean
+        total = await session.scalar(select(func.count()).select_from(GameModel)) or 0
+        return PaginatedGames(items=items, total=int(total), offset=offset, limit=limit)
+
+    # Default: Elasticsearch
+    es = request.app.state.es_client
+    settings = request.app.state.settings
+    body = build_games_query(
+        engine=engine,
+        date_from=date_from,
+        date_to=date_to,
+        opening_eco=opening_eco,
+        result=result,
+        offset=offset,
+        limit=limit,
+    )
+    resp = await es.search(index=settings.es_index_name, body=body)
+    hits = [h["_source"] for h in resp["hits"]["hits"]]
+    total = resp["hits"]["total"]["value"]
+
+    items = [
+        GameSummary(
+            id=h["game_id"],
+            white=h["white"],
+            black=h["black"],
+            result=h["result"],
+            termination=h.get("termination", ""),
+            move_count=h.get("move_count", 0),
+            opening_eco=h.get("opening_eco"),
+            started_at=h["started_at"],
+            completed_at=h["completed_at"],
+        )
+        for h in hits
+    ]
+    return PaginatedGames(items=items, total=int(total), offset=offset, limit=limit)
 
 
 @router.get("/games/{game_id}", response_model=GameDetail)
