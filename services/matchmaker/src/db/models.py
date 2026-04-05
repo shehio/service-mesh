@@ -33,6 +33,9 @@ class GameModel(Base):
     time_control: Mapped[dict | None] = mapped_column(JSON, nullable=True)
     started_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
     completed_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    processed_at: Mapped[datetime | None] = mapped_column(
+        DateTime(timezone=True), nullable=True
+    )
 
     moves: Mapped[list["MoveModel"]] = relationship(
         back_populates="game", cascade="all, delete-orphan"
@@ -59,3 +62,23 @@ class MoveModel(Base):
     time_ms: Mapped[int] = mapped_column(Integer, default=0)
 
     game: Mapped["GameModel"] = relationship(back_populates="moves")
+
+
+class EngineRatingModel(Base):
+    """Per-engine Elo rating row (per Phase 4 D-07).
+
+    One row per engine. Created lazily by the analyzer on first game for a new engine,
+    or pre-seeded at analyzer startup from ENGINE_LIST env var (see Phase 4 Plan 04-04).
+    Matchmaker does NOT read or write this table — it exists here only so Alembic
+    autogenerate can see it via Base.metadata (per Phase 4 RESEARCH.md Pitfall 3).
+    """
+
+    __tablename__ = "engine_ratings"
+
+    name: Mapped[str] = mapped_column(String(100), primary_key=True)
+    rating: Mapped[int] = mapped_column(Integer, nullable=False)
+    games_played: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
+    wins: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
+    draws: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
+    losses: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
