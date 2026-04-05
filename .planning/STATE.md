@@ -3,14 +3,14 @@ gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
 status: executing
-stopped_at: Completed 05-04-dashboard-pages-PLAN.md (Wave 2)
-last_updated: "2026-04-05T17:02:45.140Z"
+stopped_at: Completed 05-02-games-list-live-games-PLAN.md (Wave 2)
+last_updated: "2026-04-05T17:22:22.170Z"
 last_activity: 2026-04-05
 progress:
   total_phases: 6
   completed_phases: 4
   total_plans: 21
-  completed_plans: 19
+  completed_plans: 20
   percent: 100
 ---
 
@@ -26,7 +26,7 @@ See: .planning/PROJECT.md (updated 2026-04-03)
 ## Current Position
 
 Phase: 05 (api-dashboard) — EXECUTING
-Plan: 2 of 5
+Plan: 3 of 5
 Status: Ready to execute
 Last activity: 2026-04-05
 
@@ -71,6 +71,7 @@ Progress: [██████████] 100%
 | Phase 05-api-dashboard P01 | 90min | 3 tasks | 22 files |
 | Phase 05-api-dashboard P03 | 80min | 3 tasks | 24 files |
 | Phase 05-api-dashboard P04 | 22min | 3 tasks | 16 files |
+| Phase 05-api-dashboard P02 | 35min | 3 tasks | 16 files |
 
 ## Accumulated Context
 
@@ -138,6 +139,11 @@ Recent decisions affecting current work:
 - [Phase 05-api-dashboard]: 05-04: No chess.js added — GameDetail.moves[i].fen_after from api drives replay directly (Open Question 2 answered); ChessBoardViewer is still the only file importing react-chessboard (Pitfall 1 preserved)
 - [Phase 05-api-dashboard]: 05-04: currentPly=-1 convention means start position in GameDetailPage+ReplayControls so replay starts at STARTING_FEN without a special case at move 0
 - [Phase 05-api-dashboard]: 05-04: Parallel-safe commits — used 'git commit --only <paths> --no-verify' on every commit to avoid sweeping the parallel 05-02 agent's matchmaker work (Wave 1 f626bbf race lesson)
+- [Phase 05-api-dashboard]: 05-02: LiveGameRegistry.snapshot() copies runner dict INSIDE asyncio.Lock then calls sync GameRunner.snapshot() OUTSIDE — Pitfall 8 lock-hold-minimal enforced structurally by GameRunner.snapshot() being def not async def
+- [Phase 05-api-dashboard]: 05-02: _run_game captures runner in outer scope before try/except so finally always calls registry.remove(runner.id) even if runner.run() raises — prevents registry leak on exception paths
+- [Phase 05-api-dashboard]: 05-02: route ordering for /games/export.pgn declared BEFORE /games/{game_id} in file order (line 161 < 198) so FastAPI does not parse 'export.pgn' as a UUID; module docstring enforces ordering constraint for future editors
+- [Phase 05-api-dashboard]: 05-02: bulk PGN export is PG-only (not ES) because GameModel.pgn is a Text column in Postgres; uses session.stream_scalars + yield_per=100 with 10k hard cap; same WHERE-clause shape as /games?source=pg fallback
+- [Phase 05-api-dashboard]: 05-02: /api/v1/live-games proxy returns resp.json() verbatim without LiveGame pydantic validation to save allocation on 1.5s poll hot path; LiveGame schema exists as contract doc for future strict-validation wiring
 
 ### Pending Todos
 
@@ -151,6 +157,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-04-05T17:02:45.138Z
-Stopped at: Completed 05-04-dashboard-pages-PLAN.md (Wave 2)
+Last session: 2026-04-05T17:22:22.167Z
+Stopped at: Completed 05-02-games-list-live-games-PLAN.md (Wave 2)
 Resume file: None

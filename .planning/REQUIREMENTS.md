@@ -54,7 +54,7 @@ Requirements for initial release. Each maps to roadmap phases.
 
 ### API
 
-- [ ] **API-01**: REST API to list games with pagination, filter by engine, date range, opening, and result
+- [x] **API-01**: REST API to list games with pagination, filter by engine, date range, opening, and result
 - [x] **API-02**: REST API to get game details including PGN, moves, and per-move evaluations
 - [x] **API-03**: REST API to get engine ratings, standings, and rating history
 - [x] **API-04**: REST API to get opening statistics and cross-table data
@@ -136,7 +136,7 @@ Which phases cover which requirements. Updated during roadmap creation.
 | ANLYT-02 | Phase 4 | Complete |
 | ANLYT-03 | Phase 4 | Complete |
 | ANLYT-04 | Phase 4 | Complete |
-| API-01 | Phase 5 | Pending |
+| API-01 | Phase 5 | Complete |
 | API-02 | Phase 5 | Complete |
 | API-03 | Phase 5 | Complete |
 | API-04 | Phase 5 | Complete |
