@@ -26,14 +26,14 @@ Engines play each other continuously and every game is recorded, analyzed, and q
 - [x] Per-move engine evaluation scores (centipawn data retrievable per move) — Validated in Phase 4: Analytics & Ratings
 - [x] Elo rating system tracking engine strength over time — Validated in Phase 4: Analytics & Ratings
 - [x] Opening statistics — ECO classification per game, win/draw/loss tracking per engine — Validated in Phase 4: Analytics & Ratings
+- [x] REST API for programmatic access and automation — Validated in Phase 5: API & Dashboard
+- [x] Web dashboard for watching games, viewing stats, and browsing history — Validated in Phase 5: API & Dashboard
+- [x] Game replay — browse and replay recorded games move-by-move — Validated in Phase 5: API & Dashboard
 
 ### Active
 
 <!-- Current scope. Building toward these. -->
 - [ ] Blunder detection (post-game reference-engine analysis — ANLYT-06, deferred from Phase 4)
-- [ ] Game replay — browse and replay recorded games move-by-move
-- [ ] Web dashboard for watching games, viewing stats, and browsing history
-- [ ] REST API for programmatic access and automation
 - [ ] Istio/Envoy service mesh with mTLS, traffic management, and observability
 - [ ] Distributed tracing, metrics, and logging across all services
 - [ ] Local Kubernetes deployment (minikube/kind/k3s) with path to cloud
