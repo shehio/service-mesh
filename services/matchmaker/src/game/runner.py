@@ -66,6 +66,30 @@ class GameRunner:
             binc=config.time_control.binc,
         )
 
+        # Phase 5 D-03: capture construction time for /live-games snapshot.
+        # This is set once in __init__ and never mutated.
+        self.started_at_iso = datetime.now(timezone.utc).isoformat()
+
+    def snapshot(self) -> dict:
+        """Return a synchronous, consistent snapshot of this game's live state.
+
+        Called by LiveGameRegistry.snapshot() OUTSIDE its asyncio.Lock
+        (RESEARCH.md Pitfall 8). Must not await anything. board.fen() and
+        self.moves[-1] reads are atomic in CPython.
+        """
+        last_move = self.moves[-1] if self.moves else None
+        return {
+            "game_id": self.id,
+            "white": self.config.white.name,
+            "black": self.config.black.name,
+            "fen": self.board.fen(),
+            "last_move_uci": last_move.move_uci if last_move else None,
+            "last_move_san": last_move.move_san if last_move else None,
+            "move_number": self.board.fullmove_number,
+            "last_eval_cp": last_move.eval_cp if last_move else None,
+            "started_at": self.started_at_iso,
+        }
+
     async def _request_move(
         self, engine: EngineEndpoint, board: chess.Board, time_control: TimeControl
     ) -> dict | None:

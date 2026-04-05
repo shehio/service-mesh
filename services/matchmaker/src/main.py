@@ -19,6 +19,7 @@ from .db import create_db_engine, create_session_factory
 from .db.session import set_session_factory
 from .engine_pool import EngineEntry, EnginePool
 from .es import ESSyncWorker, create_es_client, GAMES_INDEX_MAPPING
+from .live_registry import LiveGameRegistry
 from .game import (
     AdjudicationConfig,
     EngineEndpoint,
@@ -78,13 +79,21 @@ async def _run_game(
     es_worker: ESSyncWorker | None,
     book: OpeningBookReader | None,
     analyzer_client: "AnalyzerClient | None" = None,
+    live_registry: "LiveGameRegistry | None" = None,
 ) -> None:
-    """Run a single game, persist result, release engines."""
+    """Run a single game, persist result, release engines.
+
+    Phase 5 D-03: if live_registry is provided, the runner is registered
+    before it starts and deregistered in the finally block -- the
+    /live-games endpoint reads registry.snapshot() to surface in-flight
+    games to the dashboard.
+    """
     pair = await pool.acquire_pair(white_name, black_name)
     if pair is None:
         return  # engines busy, skip
 
     white_entry, black_entry = pair
+    runner: GameRunner | None = None
     try:
         config = GameConfig(
             white=EngineEndpoint(name=white_entry.name, url=white_entry.url),
@@ -95,6 +104,9 @@ async def _run_game(
 
         initial_moves = book.get_opening_moves() if book else None
         runner = GameRunner(config, initial_moves=initial_moves)
+
+        if live_registry is not None:
+            await live_registry.add(runner)
 
         game_state = await runner.run()
 
@@ -113,6 +125,8 @@ async def _run_game(
     except Exception:
         logger.exception("Game between %s and %s failed", white_name, black_name)
     finally:
+        if runner is not None and live_registry is not None:
+            await live_registry.remove(runner.id)
         await pool.release(white_entry.name, black_entry.name)
 
 
@@ -125,6 +139,7 @@ async def _matchmaking_loop(
     es_worker: ESSyncWorker | None,
     book: OpeningBookReader | None,
     analyzer_client: "AnalyzerClient | None" = None,
+    live_registry: "LiveGameRegistry | None" = None,
 ) -> None:
     """Continuous matchmaking loop (per D-02 -- concurrent games)."""
     logger.info("Matchmaking loop started with %d engines", pool.size)
@@ -151,6 +166,7 @@ async def _matchmaking_loop(
                     es_worker,
                     book,
                     analyzer_client,
+                    live_registry,
                 )
             )
             tasks.append(task)
@@ -212,6 +228,10 @@ async def lifespan(app: FastAPI):
     scheduler = RoundRobinScheduler(pool.engine_names)
     adjudication = _build_adjudication_config(settings)
 
+    # Phase 5 D-03: live game registry for /live-games endpoint.
+    # Populated by _run_game before runner.run() and drained in finally.
+    live_registry = LiveGameRegistry()
+
     # Start background tasks
     es_task = asyncio.create_task(es_worker.run())
     match_task = asyncio.create_task(
@@ -224,6 +244,7 @@ async def lifespan(app: FastAPI):
             es_worker,
             book,
             analyzer_client,
+            live_registry,
         )
     )
 
@@ -231,6 +252,7 @@ async def lifespan(app: FastAPI):
     app.state.pool = pool
     app.state.scheduler = scheduler
     app.state.settings = settings
+    app.state.live_registry = live_registry
 
     yield
 
@@ -274,3 +296,16 @@ async def status():
         "round_size": scheduler.round_size if scheduler else 0,
         "pairings_remaining": scheduler.pairings_remaining if scheduler else 0,
     }
+
+
+@app.get("/live-games")
+async def live_games():
+    """Return a snapshot of all currently active games (Phase 5 D-03).
+
+    Reads from the in-memory LiveGameRegistry populated by _run_game.
+    Returns an empty list if the registry isn't wired (no active pool).
+    """
+    registry = getattr(app.state, "live_registry", None)
+    if registry is None:
+        return []
+    return await registry.snapshot()
