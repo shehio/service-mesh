@@ -33,6 +33,9 @@ class Settings(BaseSettings):
     elasticsearch_url: str = "http://chess-es-es-http.chess-infra.svc.cluster.local:9200"
     es_index_name: str = "chess-games"
 
+    # Analyzer service (Phase 4) — empty string disables push
+    analyzer_url: str = "http://analyzer.chess-services.svc.cluster.local:8000"
+
     # Opening book
     opening_book_path: str = ""  # empty = disabled, path to .bin file
     opening_book_min_depth: int = 4

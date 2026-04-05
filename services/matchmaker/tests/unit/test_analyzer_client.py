@@ -9,9 +9,15 @@ import pytest
 from src.analyzer_client import AnalyzerClient
 
 
+def _resp(status: int, **kwargs) -> httpx.Response:
+    """Build an httpx.Response with a bound Request so raise_for_status() works."""
+    request = httpx.Request("POST", "http://analyzer.test:8000/ingest")
+    return httpx.Response(status, request=request, **kwargs)
+
+
 async def test_notify_posts_to_ingest():
     client = AnalyzerClient("http://analyzer.test:8000", timeout_seconds=2.0)
-    mock_response = httpx.Response(202, json={"status": "accepted", "game_id": "g-1"})
+    mock_response = _resp(202, json={"status": "accepted", "game_id": "g-1"})
     with patch.object(
         client._client, "post", new=AsyncMock(return_value=mock_response)
     ) as mock_post:
@@ -37,7 +43,7 @@ async def test_notify_raises_on_timeout():
 
 async def test_notify_raises_on_5xx():
     client = AnalyzerClient("http://analyzer.test:8000")
-    mock_response = httpx.Response(500, text="internal error")
+    mock_response = _resp(500, text="internal error")
     with patch.object(
         client._client, "post", new=AsyncMock(return_value=mock_response)
     ):
@@ -55,7 +61,7 @@ async def test_close_releases_client():
 
 async def test_base_url_trailing_slash_stripped():
     client = AnalyzerClient("http://analyzer.test:8000/")
-    mock_response = httpx.Response(202, json={})
+    mock_response = _resp(202, json={})
     with patch.object(
         client._client, "post", new=AsyncMock(return_value=mock_response)
     ) as mock_post:

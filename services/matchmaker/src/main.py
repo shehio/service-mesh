@@ -13,6 +13,7 @@ from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
 
+from .analyzer_client import AnalyzerClient
 from .config import Settings
 from .db import create_db_engine, create_session_factory
 from .db.session import set_session_factory
@@ -76,6 +77,7 @@ async def _run_game(
     session_factory,
     es_worker: ESSyncWorker | None,
     book: OpeningBookReader | None,
+    analyzer_client: "AnalyzerClient | None" = None,
 ) -> None:
     """Run a single game, persist result, release engines."""
     pair = await pool.acquire_pair(white_name, black_name)
@@ -96,9 +98,9 @@ async def _run_game(
 
         game_state = await runner.run()
 
-        # Persist to PG + enqueue ES sync (per D-06, D-04)
+        # Persist to PG + enqueue ES sync (per D-06, D-04) + push to analyzer (Phase 4 D-03)
         async with session_factory() as session:
-            await persist_game(session, game_state, es_worker)
+            await persist_game(session, game_state, es_worker, analyzer_client=analyzer_client)
 
         logger.info(
             "Game %s completed: %s vs %s -> %s",
@@ -122,6 +124,7 @@ async def _matchmaking_loop(
     session_factory,
     es_worker: ESSyncWorker | None,
     book: OpeningBookReader | None,
+    analyzer_client: "AnalyzerClient | None" = None,
 ) -> None:
     """Continuous matchmaking loop (per D-02 -- concurrent games)."""
     logger.info("Matchmaking loop started with %d engines", pool.size)
@@ -147,6 +150,7 @@ async def _matchmaking_loop(
                     session_factory,
                     es_worker,
                     book,
+                    analyzer_client,
                 )
             )
             tasks.append(task)
@@ -172,6 +176,12 @@ async def lifespan(app: FastAPI):
     db_engine = create_db_engine(settings.async_database_url)
     session_factory = create_session_factory(db_engine)
     set_session_factory(session_factory)
+
+    # Analyzer client (Phase 4) — optional, disabled if analyzer_url is empty
+    analyzer_client: AnalyzerClient | None = None
+    if settings.analyzer_url.strip():
+        analyzer_client = AnalyzerClient(settings.analyzer_url)
+        logger.info("Analyzer push enabled: %s", settings.analyzer_url)
 
     # Elasticsearch
     es_client = create_es_client(settings.elasticsearch_url)
@@ -206,7 +216,14 @@ async def lifespan(app: FastAPI):
     es_task = asyncio.create_task(es_worker.run())
     match_task = asyncio.create_task(
         _matchmaking_loop(
-            pool, scheduler, settings, adjudication, session_factory, es_worker, book
+            pool,
+            scheduler,
+            settings,
+            adjudication,
+            session_factory,
+            es_worker,
+            book,
+            analyzer_client,
         )
     )
 
@@ -221,6 +238,8 @@ async def lifespan(app: FastAPI):
     match_task.cancel()
     es_worker.stop()
     es_task.cancel()
+    if analyzer_client is not None:
+        await analyzer_client.close()
     if book:
         book.close()
     await es_client.close()

@@ -21,6 +21,7 @@ async def persist_game(
     session: AsyncSession,
     game_state,  # GameState from game.models (duck-typed for testability)
     es_worker: ESSyncWorker | None = None,
+    analyzer_client=None,  # Phase 4: optional, type hint omitted to avoid circular import
 ) -> uuid.UUID:
     """Persist a completed game to PostgreSQL and enqueue ES sync.
 
@@ -106,6 +107,18 @@ async def persist_game(
             "completed_at": game_state.completed_at,
         }
         await es_worker.enqueue(str(game_id), es_doc)
+
+    # Phase 4 D-03/D-05: fire-and-forget push to analyzer. Failure is WARN-logged,
+    # never retried — backfill loop on the analyzer side catches misses.
+    if analyzer_client is not None:
+        try:
+            await analyzer_client.notify(str(game_id))
+        except Exception as exc:
+            logger.warning(
+                "Failed to notify analyzer for game %s: %s (backfill will retry)",
+                game_id,
+                exc,
+            )
 
     return game_id
 
