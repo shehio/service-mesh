@@ -10,11 +10,11 @@ be declared BEFORE /games/{game_id} so "export.pgn" is not parsed as a UUID.
 from __future__ import annotations
 
 import uuid
-from typing import Optional
+from typing import AsyncIterator, Optional
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Request
-from fastapi.responses import PlainTextResponse
-from sqlalchemy import select
+from fastapi.responses import PlainTextResponse, StreamingResponse
+from sqlalchemy import and_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
@@ -114,6 +114,85 @@ async def list_games(
         for h in hits
     ]
     return PaginatedGames(items=items, total=int(total), offset=offset, limit=limit)
+
+
+async def _pgn_iter(
+    session: AsyncSession,
+    *,
+    engine: Optional[str],
+    date_from: Optional[str],
+    date_to: Optional[str],
+    opening_eco: Optional[str],
+    result: Optional[str],
+    cap: int,
+) -> AsyncIterator[bytes]:
+    """Stream PGN blobs from PG matching filters, up to `cap` games.
+
+    RESEARCH.md Pattern 7 + anti-pattern "do not load all games into
+    memory". Uses session.stream_scalars() + yield_per=100 for batched
+    row streaming. Plain concatenation with double newline between games
+    is the standard chess-tool format (lichess, chessbase) — do NOT zip.
+    """
+    conditions = [GameModel.result != "*"]
+    if engine:
+        conditions.append((GameModel.white == engine) | (GameModel.black == engine))
+    if opening_eco:
+        conditions.append(GameModel.opening_eco == opening_eco)
+    if result:
+        conditions.append(GameModel.result == result)
+    if date_from:
+        conditions.append(GameModel.completed_at >= date_from)
+    if date_to:
+        conditions.append(GameModel.completed_at <= date_to)
+
+    stmt = (
+        select(GameModel.pgn)
+        .where(and_(*conditions))
+        .order_by(GameModel.completed_at.desc())
+        .limit(cap)
+        .execution_options(yield_per=100)
+    )
+    result_stream = await session.stream_scalars(stmt)
+    async for pgn in result_stream:
+        if pgn:
+            yield (pgn + "\n\n").encode("utf-8")
+
+
+@router.get("/games/export.pgn")
+async def bulk_export_pgn(
+    request: Request,
+    engine: Optional[str] = Query(None),
+    date_from: Optional[str] = Query(None),
+    date_to: Optional[str] = Query(None),
+    opening_eco: Optional[str] = Query(None),
+    result: Optional[str] = Query(None),
+    session: AsyncSession = Depends(get_session),
+):
+    """Stream concatenated PGNs bound by the same filters as GET /games (API-05 bulk).
+
+    Hard-capped by Settings.max_bulk_pgn_games (default 10,000 per
+    CONTEXT.md). FastAPI matches routes in definition order, so this
+    handler MUST be declared BEFORE @router.get("/games/{game_id}") or
+    "export.pgn" will be routed to the UUID-typed detail handler and
+    return 422.
+    """
+    settings = request.app.state.settings
+    cap = getattr(settings, "max_bulk_pgn_games", 10_000)
+    return StreamingResponse(
+        _pgn_iter(
+            session,
+            engine=engine,
+            date_from=date_from,
+            date_to=date_to,
+            opening_eco=opening_eco,
+            result=result,
+            cap=cap,
+        ),
+        media_type="application/x-chess-pgn",
+        headers={
+            "Content-Disposition": 'attachment; filename="arena-games.pgn"',
+        },
+    )
 
 
 @router.get("/games/{game_id}", response_model=GameDetail)

@@ -32,7 +32,7 @@ from sqlalchemy import text
 from src.config import Settings
 from src.db import create_db_engine, create_session_factory
 from src.es.client import create_es_client
-from src.routers import cross_table, games, openings, standings
+from src.routers import cross_table, games, live, openings, standings
 
 logger = logging.getLogger("api")
 logging.basicConfig(
@@ -82,6 +82,7 @@ app.include_router(games.router, prefix="/api/v1")
 app.include_router(standings.router, prefix="/api/v1")
 app.include_router(cross_table.router, prefix="/api/v1")
 app.include_router(openings.router, prefix="/api/v1")
+app.include_router(live.router, prefix="/api/v1")
 
 
 @app.get("/health")
