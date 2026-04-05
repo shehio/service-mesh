@@ -3,14 +3,14 @@ gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
 status: executing
-stopped_at: Completed 05-02-games-list-live-games-PLAN.md (Wave 2)
-last_updated: "2026-04-05T17:22:22.170Z"
+stopped_at: Completed 05-05-deployment-verification-PLAN.md (Wave 3 — live cluster checkpoint passed)
+last_updated: "2026-04-05T21:55:00.000Z"
 last_activity: 2026-04-05
 progress:
   total_phases: 6
   completed_phases: 4
   total_plans: 21
-  completed_plans: 20
+  completed_plans: 21
   percent: 100
 ---
 
@@ -25,9 +25,9 @@ See: .planning/PROJECT.md (updated 2026-04-03)
 
 ## Current Position
 
-Phase: 05 (api-dashboard) — EXECUTING
-Plan: 3 of 5
-Status: Ready to execute
+Phase: 05 (api-dashboard) — ALL PLANS COMPLETE (awaiting orchestrator phase verification)
+Plan: 5 of 5
+Status: All 5 plans complete — 05-05 closed out after live k3d verification
 Last activity: 2026-04-05
 
 Progress: [██████████] 100%
@@ -72,6 +72,7 @@ Progress: [██████████] 100%
 | Phase 05-api-dashboard P03 | 80min | 3 tasks | 24 files |
 | Phase 05-api-dashboard P04 | 22min | 3 tasks | 16 files |
 | Phase 05-api-dashboard P02 | 35min | 3 tasks | 16 files |
+| Phase 05-api-dashboard P05 | ~3h 30min | 3 tasks | 17 files |
 
 ## Accumulated Context
 
@@ -144,6 +145,13 @@ Recent decisions affecting current work:
 - [Phase 05-api-dashboard]: 05-02: route ordering for /games/export.pgn declared BEFORE /games/{game_id} in file order (line 161 < 198) so FastAPI does not parse 'export.pgn' as a UUID; module docstring enforces ordering constraint for future editors
 - [Phase 05-api-dashboard]: 05-02: bulk PGN export is PG-only (not ES) because GameModel.pgn is a Text column in Postgres; uses session.stream_scalars + yield_per=100 with 10k hard cap; same WHERE-clause shape as /games?source=pg fallback
 - [Phase 05-api-dashboard]: 05-02: /api/v1/live-games proxy returns resp.json() verbatim without LiveGame pydantic validation to save allocation on 1.5s poll hot path; LiveGame schema exists as contract doc for future strict-validation wiring
+- [Phase 05-api-dashboard]: 05-05: Dashboard Dockerfile chown -R 1001:1001 /var/cache/nginx /tmp /usr/share/nginx/html /etc/nginx because chess-common library chart hardcodes runAsUser:1001 at pod level, overriding nginx:alpine's default uid 101 (Rule 3 fix found during live k3d verification, not Phase 5 test suites)
+- [Phase 05-api-dashboard]: 05-05: nginx:alpine 1.29 ships with pid /run/nginx.pid not /var/run/nginx.pid — sed-based pid relocation was a no-op; explicit Dockerfile directive required to move pid to /tmp/nginx.pid
+- [Phase 05-api-dashboard]: 05-05: api /health handler dual-decorated with @app.get("/api/v1/health") because Istio HTTPRoute matches PathPrefix /api without URLRewrite filter — external smoke at /api/v1/health 404'd while in-pod kubelet probe at /health still worked (Rule 3 fix)
+- [Phase 05-api-dashboard]: 05-05: Makefile smoke-phase5 discovers Istio ingress Service name from the Gateway CR ('<gateway>-istio' under Gateway API, not hardcoded svc/istio-ingressgateway sidecar-mode convention); always port-forwards because k3d LoadBalancer ingress IPs are Docker bridge addresses (172.19.x.x) unreachable from macOS host
+- [Phase 05-api-dashboard]: 05-05: cross-namespace HTTPRoutes attached to shared chess-gateway — /api route in chess-services, / route in chess-dashboard, both parentRef chess-gateway, Gateway API longest-prefix match guarantees /api/* never falls through to dashboard
+- [Phase 05-api-dashboard]: 05-05: DEFERRED — skaffold artifact → Helm image name mismatch worked around by manual docker push to registry.localhost:5050/<svc>:latest during verification; needs setValueTemplates wiring in future cleanup plan
+- [Phase 05-api-dashboard]: 05-05: Live-cluster verification PASSED 8/8 — /api/v1/live-games ticks (blocking DASH-01 criterion: 6 polls → 6 move increments in 10s), all API-01..05 endpoints 200, matchmaker-down resilience returns 503 graceful envelope, make smoke-phase5 exits 0
 
 ### Pending Todos
 
@@ -157,6 +165,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-04-05T17:22:22.167Z
-Stopped at: Completed 05-02-games-list-live-games-PLAN.md (Wave 2)
+Last session: 2026-04-05T21:55:00.000Z
+Stopped at: Completed 05-05-deployment-verification-PLAN.md (Wave 3 — live k3d checkpoint 8/8 steps green, 4 Rule 2/3 deviations fixed in 875e355)
 Resume file: None

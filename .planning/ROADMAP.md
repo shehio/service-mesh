@@ -110,7 +110,7 @@ Plans:
 - [x] 05-02-games-list-live-games-PLAN.md — Wave 2: matchmaker LiveGameRegistry + /live-games + api ES-backed games list + bulk streaming PGN export + live-games proxy router
 - [x] 05-03-dashboard-scaffold-PLAN.md — Wave 1: services/dashboard/ Vite 6 + React 19 + TS 5 + Tailwind 4 + Vitest scaffold + ChessBoardViewer wrapper + router shell + api hook layer
 - [x] 05-04-dashboard-pages-PLAN.md — Wave 2: 5 real page components (Live, Games list, Game detail, Standings, Cross-table) + LiveGameTile + ReplayControls + EvalChart
-- [ ] 05-05-deployment-verification-PLAN.md — Wave 3: dashboard Dockerfile (nginx:alpine) + api/dashboard Helm charts + Skaffold + Istio HTTPRoute replacement + Makefile smoke-phase5 + human checkpoint
+- [x] 05-05-deployment-verification-PLAN.md — Wave 3: dashboard Dockerfile (nginx:alpine) + api/dashboard Helm charts + Skaffold + Istio HTTPRoute replacement + Makefile smoke-phase5 + human checkpoint
 
 ### Phase 6: Service Mesh Observability
 **Goal**: Full Istio observability stack with distributed tracing per game lifecycle, custom metrics dashboards, and production-grade traffic management
