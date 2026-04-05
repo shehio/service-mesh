@@ -52,9 +52,13 @@ async def backfill_loop(session_factory, classifier, settings) -> None:
 async def _run_once(session_factory, classifier, settings) -> None:
     """One backfill tick: find up to batch_size unprocessed game IDs, process each."""
     async with session_factory() as session:
+        # Filter out unfinished games (result='*') — these are in-progress rows
+        # that matchmaker hasn't finalized yet. They land in process_game later
+        # via /ingest once the game commits with a terminal result.
         stmt = (
             select(GameModel.id)
             .where(GameModel.processed_at.is_(None))
+            .where(GameModel.result != "*")
             .order_by(GameModel.completed_at.asc())
             .limit(settings.backfill_batch_size)
         )

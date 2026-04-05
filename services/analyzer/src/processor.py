@@ -62,6 +62,18 @@ async def process_game(
         )
         return
 
+    # Skip unfinished games defensively. Matchmaker only pushes to /ingest
+    # after session.commit() with a terminal result, but the backfill query
+    # also filters these out. This guards both paths.
+    if game.result == "*" or not game.result:
+        logger.debug(
+            "Game %s is unfinished (result=%r); skipping — will reprocess "
+            "once matchmaker finalizes",
+            game_id,
+            game.result,
+        )
+        return
+
     # --- ECO classification (D-09, D-10) ---
     eco: str | None = None
     if game.pgn:
