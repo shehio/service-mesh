@@ -1,24 +1,65 @@
-"""Unit tests for AnalyzerClient fire-and-forget push (ANLYT-01 wiring).
+"""Unit tests for AnalyzerClient fire-and-forget push (Phase 4 D-03, D-05)."""
+from __future__ import annotations
 
-STUB — test bodies filled in by Plan 04-04.
-"""
+from unittest.mock import AsyncMock, patch
+
+import httpx
 import pytest
 
-
-pytestmark = pytest.mark.skip(reason="Wave 0 stub — implemented in Plan 04-04")
-
-
-def test_notify_posts_to_ingest():
-    pass
+from src.analyzer_client import AnalyzerClient
 
 
-def test_notify_swallows_timeout():
-    pass
+async def test_notify_posts_to_ingest():
+    client = AnalyzerClient("http://analyzer.test:8000", timeout_seconds=2.0)
+    mock_response = httpx.Response(202, json={"status": "accepted", "game_id": "g-1"})
+    with patch.object(
+        client._client, "post", new=AsyncMock(return_value=mock_response)
+    ) as mock_post:
+        await client.notify("g-1")
+        mock_post.assert_awaited_once()
+        args, kwargs = mock_post.call_args
+        assert args[0] == "http://analyzer.test:8000/ingest"
+        assert kwargs.get("json") == {"game_id": "g-1"}
+    await client.close()
 
 
-def test_notify_swallows_5xx():
-    pass
+async def test_notify_raises_on_timeout():
+    client = AnalyzerClient("http://analyzer.test:8000", timeout_seconds=0.1)
+    with patch.object(
+        client._client,
+        "post",
+        new=AsyncMock(side_effect=httpx.TimeoutException("timed out")),
+    ):
+        with pytest.raises(httpx.TimeoutException):
+            await client.notify("g-1")
+    await client.close()
 
 
-def test_close_releases_client():
-    pass
+async def test_notify_raises_on_5xx():
+    client = AnalyzerClient("http://analyzer.test:8000")
+    mock_response = httpx.Response(500, text="internal error")
+    with patch.object(
+        client._client, "post", new=AsyncMock(return_value=mock_response)
+    ):
+        with pytest.raises(httpx.HTTPStatusError):
+            await client.notify("g-1")
+    await client.close()
+
+
+async def test_close_releases_client():
+    client = AnalyzerClient("http://analyzer.test:8000")
+    with patch.object(client._client, "aclose", new=AsyncMock()) as mock_close:
+        await client.close()
+        mock_close.assert_awaited_once()
+
+
+async def test_base_url_trailing_slash_stripped():
+    client = AnalyzerClient("http://analyzer.test:8000/")
+    mock_response = httpx.Response(202, json={})
+    with patch.object(
+        client._client, "post", new=AsyncMock(return_value=mock_response)
+    ) as mock_post:
+        await client.notify("g-1")
+        args, _ = mock_post.call_args
+        assert args[0] == "http://analyzer.test:8000/ingest"  # no double slash
+    await client.close()
