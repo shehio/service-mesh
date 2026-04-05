@@ -15,7 +15,8 @@ import sqlalchemy as sa
 
 
 # revision identifiers, used by Alembic.
-revision: str = "0004_engine_ratings_and_processed_at"
+# NOTE: must fit alembic_version.version_num VARCHAR(32) — full name was 38 chars.
+revision: str = "0004_engine_ratings"
 down_revision: Union[str, None] = "608bf961ceee"
 branch_labels: Union[str, Sequence[str], None] = None
 depends_on: Union[str, Sequence[str], None] = None
