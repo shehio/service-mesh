@@ -3,8 +3,8 @@ gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
 status: executing
-stopped_at: Completed 05-01-api-scaffold-pg-endpoints-PLAN.md
-last_updated: "2026-04-05T16:16:09.170Z"
+stopped_at: Completed 05-03-dashboard-scaffold-PLAN.md (Wave 1)
+last_updated: "2026-04-05T16:17:05.542Z"
 last_activity: 2026-04-05 -- Phase 05 execution started
 progress:
   total_phases: 6
@@ -128,6 +128,11 @@ Recent decisions affecting current work:
 - [Phase 05]: 05-01: api/ dockerfile is alembic-free; matchmaker remains sole Alembic chain owner (Pitfall 2 avoided)
 - [Phase 05]: 05-01: api db/models.py is a verbatim clone of matchmaker with DRIFT WARNING docstring (mirrors analyzer Phase 4 pattern)
 - [Phase 05]: 05-01: standings rank computed in Python (enumerate) not SQL window function — fewer rows, simpler, current-only per CONTEXT.md D-05
+- [Phase 05-api-dashboard]: Vitest 3.x (not 4.x): vitest 4 peer-requires vite 7, but Phase 5 locks vite 6 per CLAUDE.md
+- [Phase 05-api-dashboard]: react-chessboard pinned exactly to 5.10.0 (no caret): Pitfall 1 depends on v5 options-prop API; caret would let breaking minors land silently
+- [Phase 05-api-dashboard]: Tailwind 4 via @tailwindcss/vite plugin only — no tailwind.config.js, no postcss.config.js. Pitfall 6 closed structurally (the files do not exist, so they cannot drift)
+- [Phase 05-api-dashboard]: useLiveGames uses refetchIntervalInBackground:false — 1500ms poll auto-pauses on hidden tab, closing Pitfall 5 without extra visibility logic
+- [Phase 05-api-dashboard]: Dashboard TS types hand-mirrored from services/api/src/schemas/*.py instead of OpenAPI-generated — simpler, zero build-time coupling, drift detected via 05-04 integration tests
 
 ### Pending Todos
 
@@ -141,6 +146,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-04-05T16:14:08.072Z
-Stopped at: Completed 05-01-api-scaffold-pg-endpoints-PLAN.md
+Last session: 2026-04-05T16:17:05.539Z
+Stopped at: Completed 05-03-dashboard-scaffold-PLAN.md (Wave 1)
 Resume file: None
