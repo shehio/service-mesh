@@ -39,6 +39,10 @@ build:
       context: services/matchmaker
       docker:
         dockerfile: Dockerfile
+    - image: registry.localhost:5050/analyzer
+      context: services/analyzer
+      docker:
+        dockerfile: Dockerfile
 deploy:
   helm:
     releases:
@@ -86,3 +90,9 @@ deploy:
         createNamespace: false
         valuesFiles:
           - deploy/helm/matchmaker/values.yaml
+      - name: analyzer
+        chartPath: deploy/helm/analyzer
+        namespace: chess-services
+        createNamespace: false
+        valuesFiles:
+          - deploy/helm/analyzer/values.yaml

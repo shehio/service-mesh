@@ -70,3 +70,5 @@ env:
     value: ""
   - name: GAME_DELAY_SECONDS
     value: "1.0"
+  - name: ANALYZER_URL
+    value: "http://analyzer.chess-services.svc.cluster.local:8000"

@@ -1,0 +1,9 @@
+apiVersion: v2
+name: analyzer
+description: Analyzer service — Elo ratings and ECO classification for completed games
+type: application
+version: 0.1.0
+dependencies:
+  - name: chess-common
+    version: "0.2.0"
+    repository: "file://../chess-common"

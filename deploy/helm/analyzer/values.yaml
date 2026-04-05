@@ -1,0 +1,56 @@
+# image.repository uses k3d-chess-registry:5050 (in-cluster pull address).
+# Skaffold pushes to registry.localhost:5050 (host push address).
+# Both resolve to the same k3d local registry.
+image:
+  repository: k3d-chess-registry:5050/analyzer
+  tag: latest
+  pullPolicy: Always
+
+replicaCount: 1
+
+service:
+  type: ClusterIP
+  port: 8000
+  portName: http-api
+
+resources:
+  requests:
+    cpu: "50m"
+    memory: "256Mi"
+  limits:
+    memory: "512Mi"
+
+probes:
+  liveness:
+    path: /health
+    port: 8000
+    initialDelaySeconds: 15
+    periodSeconds: 15
+    failureThreshold: 3
+  readiness:
+    path: /ready
+    port: 8000
+    initialDelaySeconds: 10
+    periodSeconds: 5
+    failureThreshold: 3
+  startup:
+    path: /health
+    port: 8000
+    initialDelaySeconds: 10
+    periodSeconds: 3
+    failureThreshold: 30
+
+env:
+  # Must match matchmaker's ENGINE_LIST — used for pre-seeding engine_ratings
+  # (see RESEARCH.md Pitfall 2 / Open Question 1).
+  - name: ENGINE_LIST
+    value: "stockfish=http://stockfish.chess-engines.svc.cluster.local:8000,ethereal=http://ethereal.chess-engines.svc.cluster.local:8000,gnuchess=http://gnuchess.chess-engines.svc.cluster.local:8000,arasan=http://arasan.chess-engines.svc.cluster.local:8000,lc0=http://lc0.chess-engines.svc.cluster.local:8000"
+  - name: DATABASE_URL
+    valueFrom:
+      secretKeyRef:
+        name: chess-db-app
+        key: uri
+  - name: BACKFILL_INTERVAL_S
+    value: "60"
+  - name: BACKFILL_BATCH_SIZE
+    value: "50"
