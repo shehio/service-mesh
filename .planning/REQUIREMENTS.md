@@ -48,9 +48,9 @@ Requirements for initial release. Each maps to roadmap phases.
 
 - [x] **DASH-01**: Web dashboard showing live game in progress with board, engine names, move list, and eval bar
 - [x] **DASH-02**: Game replay — browse completed games and step through moves with chessboard visualization
-- [ ] **DASH-03**: Elo standings page showing all engine ratings and rankings
+- [x] **DASH-03**: Elo standings page showing all engine ratings and rankings
 - [x] **DASH-04**: Multi-game view showing multiple boards simultaneously when concurrent games are running
-- [ ] **DASH-05**: Head-to-head cross table showing W-D-L records between all engine pairs
+- [x] **DASH-05**: Head-to-head cross table showing W-D-L records between all engine pairs
 
 ### API
 
@@ -143,9 +143,9 @@ Which phases cover which requirements. Updated during roadmap creation.
 | API-05 | Phase 5 | Complete |
 | DASH-01 | Phase 5 | Complete |
 | DASH-02 | Phase 5 | Complete |
-| DASH-03 | Phase 5 | Pending |
+| DASH-03 | Phase 5 | Complete |
 | DASH-04 | Phase 5 | Complete |
-| DASH-05 | Phase 5 | Pending |
+| DASH-05 | Phase 5 | Complete |
 | INFRA-04 | Phase 6 | Pending |
 | INFRA-05 | Phase 6 | Pending |
 | INFRA-06 | Phase 6 | Pending |

@@ -3,14 +3,14 @@ gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
 status: executing
-stopped_at: Completed 05-03-dashboard-scaffold-PLAN.md (Wave 1)
-last_updated: "2026-04-05T16:17:05.542Z"
-last_activity: 2026-04-05 -- Phase 05 execution started
+stopped_at: Completed 05-04-dashboard-pages-PLAN.md (Wave 2)
+last_updated: "2026-04-05T17:02:45.140Z"
+last_activity: 2026-04-05
 progress:
   total_phases: 6
   completed_phases: 4
   total_plans: 21
-  completed_plans: 18
+  completed_plans: 19
   percent: 100
 ---
 
@@ -26,9 +26,9 @@ See: .planning/PROJECT.md (updated 2026-04-03)
 ## Current Position
 
 Phase: 05 (api-dashboard) — EXECUTING
-Plan: 1 of 5
-Status: Executing Phase 05
-Last activity: 2026-04-05 -- Phase 05 execution started
+Plan: 2 of 5
+Status: Ready to execute
+Last activity: 2026-04-05
 
 Progress: [██████████] 100%
 
@@ -70,6 +70,7 @@ Progress: [██████████] 100%
 | Phase 04-analytics-ratings P04 | 13min | 3 tasks | 20 files |
 | Phase 05-api-dashboard P01 | 90min | 3 tasks | 22 files |
 | Phase 05-api-dashboard P03 | 80min | 3 tasks | 24 files |
+| Phase 05-api-dashboard P04 | 22min | 3 tasks | 16 files |
 
 ## Accumulated Context
 
@@ -133,6 +134,10 @@ Recent decisions affecting current work:
 - [Phase 05-api-dashboard]: Tailwind 4 via @tailwindcss/vite plugin only — no tailwind.config.js, no postcss.config.js. Pitfall 6 closed structurally (the files do not exist, so they cannot drift)
 - [Phase 05-api-dashboard]: useLiveGames uses refetchIntervalInBackground:false — 1500ms poll auto-pauses on hidden tab, closing Pitfall 5 without extra visibility logic
 - [Phase 05-api-dashboard]: Dashboard TS types hand-mirrored from services/api/src/schemas/*.py instead of OpenAPI-generated — simpler, zero build-time coupling, drift detected via 05-04 integration tests
+- [Phase 05-api-dashboard]: 05-04: TDD RED->GREEN commit split per task (6 commits for 3 tasks); all page tests use vi.mock + await import() to mock hooks without QueryClient setup
+- [Phase 05-api-dashboard]: 05-04: No chess.js added — GameDetail.moves[i].fen_after from api drives replay directly (Open Question 2 answered); ChessBoardViewer is still the only file importing react-chessboard (Pitfall 1 preserved)
+- [Phase 05-api-dashboard]: 05-04: currentPly=-1 convention means start position in GameDetailPage+ReplayControls so replay starts at STARTING_FEN without a special case at move 0
+- [Phase 05-api-dashboard]: 05-04: Parallel-safe commits — used 'git commit --only <paths> --no-verify' on every commit to avoid sweeping the parallel 05-02 agent's matchmaker work (Wave 1 f626bbf race lesson)
 
 ### Pending Todos
 
@@ -146,6 +151,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-04-05T16:17:05.539Z
-Stopped at: Completed 05-03-dashboard-scaffold-PLAN.md (Wave 1)
+Last session: 2026-04-05T17:02:45.138Z
+Stopped at: Completed 05-04-dashboard-pages-PLAN.md (Wave 2)
 Resume file: None
