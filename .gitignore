@@ -11,3 +11,10 @@ __pycache__/
 node_modules/
 dist/
 
+# TypeScript incremental build outputs
+*.tsbuildinfo
+
+# Compiled Vite config (generated from vite.config.ts during tsc -b)
+services/dashboard/vite.config.js
+services/dashboard/vite.config.d.ts
+
