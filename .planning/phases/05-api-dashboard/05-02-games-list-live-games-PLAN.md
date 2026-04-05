@@ -913,9 +913,12 @@ class LiveGameRegistry:
     - Test 5 (integration test_live_games_proxy_503_on_error): if `matchmaker_client.get` raises, endpoint returns 503
   </behavior>
   <action>
-    **Step A: Append `GET /games/export.pgn` bulk export to `services/api/src/routers/games.py`.**
+    **Step A: INSERT `GET /games/export.pgn` bulk export at the TOP of `services/api/src/routers/games.py`, BEFORE the existing `@router.get("/games/{game_id}")` handler.**
 
-    Append to the existing file:
+    **CRITICAL — FastAPI matches routes in definition order.** The existing file (from 05-01 Task 3) already registers `@router.get("/games/{game_id}")` and `@router.get("/games/{game_id}/pgn")`. If `/games/export.pgn` is placed AFTER those, FastAPI will route `/games/export.pgn` to the `{game_id}` handler and return 422 because `export.pgn` is not a valid UUID. The bulk export handler + its `_pgn_iter` helper MUST be inserted ABOVE the first `@router.get("/games/{game_id}")` line.
+
+    Insert the following code block at the TOP of `services/api/src/routers/games.py`, immediately AFTER the existing imports and the `router = APIRouter(...)` line (or the list handler `@router.get("/games")` added in Task 2 of this plan, if present — i.e. the block must be BEFORE any `/games/{game_id}` route), but BEFORE any `@router.get("/games/{...}")` handler. Add the new imports to the existing import block at the top of the file:
+
     ```python
     from typing import AsyncIterator
     from fastapi.responses import StreamingResponse
@@ -1197,11 +1200,12 @@ class LiveGameRegistry:
     Run `cd services/api && uv run pytest -x -q`. Full suite must pass.
   </action>
   <verify>
-    <automated>cd services/api && uv run pytest -x -q 2>&1 | tail -20; grep -c "StreamingResponse" services/api/src/routers/games.py; grep -c "stream_scalars" services/api/src/routers/games.py; grep -c "yield_per=100" services/api/src/routers/games.py; grep -c "live.router" services/api/src/main.py</automated>
+    <automated>cd services/api && uv run pytest -x -q 2>&1 | tail -20; grep -c "StreamingResponse" services/api/src/routers/games.py; grep -c "stream_scalars" services/api/src/routers/games.py; grep -c "yield_per=100" services/api/src/routers/games.py; grep -c "live.router" services/api/src/main.py; bash -c 'export_line=$(grep -n "export.pgn" services/api/src/routers/games.py | head -1 | cut -d: -f1); id_line=$(grep -n "games/{game_id}" services/api/src/routers/games.py | head -1 | cut -d: -f1); test -n "$export_line" && test -n "$id_line" && test "$export_line" -lt "$id_line" && echo ROUTE_ORDER_OK || echo ROUTE_ORDER_BAD'</automated>
   </verify>
   <acceptance_criteria>
     - `services/api/src/routers/games.py` contains `@router.get("/games/export.pgn")` and uses `StreamingResponse` + `session.stream_scalars` + `execution_options(yield_per=100)`
     - `services/api/src/routers/games.py` contains `_pgn_iter` async generator with `and_(*conditions)` WHERE clause construction
+    - **Route ordering (CRITICAL): in `services/api/src/routers/games.py`, the `@router.get("/games/export.pgn")` line number MUST be strictly LESS than the `@router.get("/games/{game_id}")` line number, verified by:** `grep -n 'export.pgn' services/api/src/routers/games.py | head -1` returning a line number strictly LESS than `grep -n 'games/{game_id}' services/api/src/routers/games.py | head -1`
     - `services/api/src/routers/live.py` exists and defines `@router.get("/live-games")` calling `request.app.state.matchmaker_client.get("/live-games")`
     - `services/api/src/schemas/live.py` defines `class LiveGame` with fields `game_id, white, black, fen, last_move_uci, last_move_san, move_number, last_eval_cp, started_at`
     - `services/api/src/main.py` includes the live router: `app.include_router(live.router, prefix="/api/v1")`

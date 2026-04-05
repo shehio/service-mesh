@@ -44,13 +44,13 @@ created: 2026-04-05
 
 | Req ID | Behavior | Test Type | Automated Command | File Exists | Status |
 |--------|----------|-----------|-------------------|-------------|--------|
-| API-01 | `GET /api/v1/games` paginated list + filters (engine, date, opening, result) | unit + integration | `uv run pytest services/api/tests/unit/test_queries.py -x` | ❌ W0 | ⬜ pending |
-| API-01 | Offset/limit pagination returns correct total + slice | unit | `uv run pytest services/api/tests/unit/test_queries.py::test_pagination -x` | ❌ W0 | ⬜ pending |
+| API-01 | `GET /api/v1/games` paginated list + filters (engine, date, opening, result) | unit + integration | `uv run pytest services/api/tests/unit/test_es_query_builder.py -x` | ❌ W0 | ⬜ pending |
+| API-01 | Offset/limit pagination returns correct total + slice | unit | `uv run pytest services/api/tests/unit/test_es_query_builder.py::test_pagination -x` | ❌ W0 | ⬜ pending |
 | API-02 | `GET /api/v1/games/{id}` returns game + moves + evals | integration | `uv run pytest services/api/tests/integration/test_games_detail.py -x` | ❌ W0 | ⬜ pending |
 | API-02 | Returns 404 for unknown UUID | integration | same file | ❌ W0 | ⬜ pending |
 | API-03 | `GET /api/v1/standings` engines ordered by rating desc with rank | integration | `uv run pytest services/api/tests/integration/test_standings.py -x` | ❌ W0 | ⬜ pending |
-| API-04 | `GET /api/v1/cross-table` returns W/D/L per (white, black) pair | unit (SQL agg) | `uv run pytest services/api/tests/unit/test_cross_table.py -x` | ❌ W0 | ⬜ pending |
-| API-04 | `GET /api/v1/openings` W/D/L per ECO per engine (if shipped) | unit | `uv run pytest services/api/tests/unit/test_openings.py -x` | ❌ W0 | ⬜ pending |
+| API-04 | `GET /api/v1/cross-table` returns W/D/L per (white, black) pair | unit (SQL agg) | `uv run pytest services/api/tests/unit/test_cross_table_query.py -x` | ❌ W0 | ⬜ pending |
+| API-04 | `GET /api/v1/openings` W/D/L per ECO per engine (if shipped) | unit | `uv run pytest services/api/tests/unit/test_openings_query.py -x` | ❌ W0 | ⬜ pending |
 | API-05 | `GET /api/v1/games/{id}/pgn` returns PGN + Content-Disposition | integration | `uv run pytest services/api/tests/integration/test_pgn.py::test_single -x` | ❌ W0 | ⬜ pending |
 | API-05 | `GET /api/v1/games/export.pgn` streams concatenated PGNs (filtered) | integration | `uv run pytest services/api/tests/integration/test_pgn.py::test_bulk -x` | ❌ W0 | ⬜ pending |
 | API-05 | Bulk export hard-capped at 10k games | unit | same file | ❌ W0 | ⬜ pending |

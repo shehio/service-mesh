@@ -102,7 +102,7 @@ Phase 5 is a **read-only query + visualization layer** over data the previous fo
 | Library | Version | Purpose | Why Standard |
 |---------|---------|---------|--------------|
 | FastAPI | 0.135.3 | REST framework | CLAUDE.md-locked. Matchmaker/analyzer already on 0.135.x. Async routers, auto OpenAPI, Pydantic v2 response models. |
-| Uvicorn[standard] | 0.34.x | ASGI server | Same as matchmaker/analyzer. `CMD ["uvicorn", "src.main:app", "--host", "0.0.0.0", "--port", "8000"]`. |
+| Uvicorn[standard] | 0.34.x | ASGI server | Same as matchmaker/analyzer. `CMD ["uvicorn", "src.main:app", "--host", "0.0.0.0", "--port", "8080"]`. |
 | Pydantic | 2.12.x | Request/response models | CLAUDE.md-locked. Use `BaseModel` for response envelopes, `BaseSettings` from `pydantic-settings` for config (same pattern as `services/matchmaker/src/config.py`). |
 | pydantic-settings | 2.x | Env-driven config | Already in both service pyproject.toml files. |
 | SQLAlchemy[asyncio] | 2.0.49 | ORM + query layer | CLAUDE.md-locked at 2.0.x. Verified latest 2.0.x via PyPI index. Use exactly as `services/matchmaker/src/db/engine.py` does: `create_async_engine(url)` with `expire_on_commit=False` on the session factory. |

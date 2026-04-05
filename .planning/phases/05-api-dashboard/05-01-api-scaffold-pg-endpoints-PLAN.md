@@ -292,6 +292,8 @@ def mock_session():
     - Fixture contract: `mock_es_client` fixture returns a `MagicMock` with `search` as `AsyncMock`
   </behavior>
   <action>
+    **All file contents in this plan are specified verbatim in subsequent actions. Do NOT improvise schema, config, or Dockerfile details — copy the exact content provided.**
+
     Create `services/api/pyproject.toml` by cloning `services/analyzer/pyproject.toml` verbatim, then add `"elasticsearch[async]>=8.17,<9.0"` to the `dependencies` list. Final `[project]` block:
     ```toml
     [project]
@@ -747,7 +749,7 @@ def mock_session():
     - `services/api/src/db/engine.py` defines `create_db_engine` and `create_session_factory`
     - `services/api/src/es/client.py` defines `create_es_client`
     - `services/api/src/config.py` defines `Settings` with `async_database_url` property
-    - `services/api/src/main.py` calls `app.include_router` exactly 4 times with `prefix="/api/v1"`
+    - `services/api/src/main.py` calls `app.include_router` at least 4 times with `prefix="/api/v1"`
     - `services/api/src/main.py` defines both `@app.get("/health")` and `@app.get("/ready")`
     - `services/api/src/schemas/games.py` exports `GameDetail`, `GameSummary`, `MoveOut`, `PaginatedGames`
     - `services/api/src/schemas/ratings.py` exports `StandingsRow`, `CrossTableRow`, `OpeningStatsRow`
