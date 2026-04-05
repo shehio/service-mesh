@@ -1,7 +1,14 @@
+# Phase 5 Plan 05: Real api-service routing for the chess-services namespace.
+# Routes /api/* to the api Service in chess-services. Dashboard /* routing is
+# a separate HTTPRoute living in the chess-dashboard namespace (see
+# k8s/istio/httproute-dashboard.yaml) because Gateway API prefers per-namespace
+# backendRefs when services span namespaces. Path-prefix precedence is
+# longest-match per Gateway API v1 spec, so /api wins over / for /api/*.
+# (Closes 05-RESEARCH.md Pitfall 7 — the pre-phase-5 stub backend is gone.)
 apiVersion: gateway.networking.k8s.io/v1
 kind: HTTPRoute
 metadata:
-  name: chess-routes
+  name: chess-api-routes
   namespace: chess-services
 spec:
   parentRefs:
@@ -11,7 +18,7 @@ spec:
     - matches:
         - path:
             type: PathPrefix
-            value: /healthz
+            value: /api
       backendRefs:
-        - name: placeholder
-          port: 80
+        - name: api
+          port: 8080

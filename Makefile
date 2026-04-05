@@ -1,12 +1,12 @@
 .DEFAULT_GOAL := help
 
-.PHONY: up down status logs clean resource-check help engine-logs game-logs engine-status game-status deploy-engines helm-deps matchmaker-logs matchmaker-status download-syzygy db-migrate
+.PHONY: up down status logs clean resource-check help engine-logs game-logs engine-status game-status deploy-engines helm-deps matchmaker-logs matchmaker-status download-syzygy db-migrate api-logs dashboard-logs apply-phase5-routes smoke-phase5
 
 CLUSTER_NAME := chess-arena
 REGISTRY_NAME := k3d-chess-registry
 
 help: ## Show this help
-	@grep -E '^[a-zA-Z_-]+:.*?## .*$$' $(MAKEFILE_LIST) | sort | awk 'BEGIN {FS = ":.*?## "}; {printf "\033[36m%-20s\033[0m %s\n", $$1, $$2}'
+	@grep -E '^[a-zA-Z0-9_-]+:.*?## .*$$' $(MAKEFILE_LIST) | sort | awk 'BEGIN {FS = ":.*?## "}; {printf "\033[36m%-22s\033[0m %s\n", $$1, $$2}'
 
 up: ## Create cluster, install Istio, set up namespaces
 	@bash scripts/bootstrap.sh
@@ -75,7 +75,7 @@ deploy-engines: ## Build and deploy all engine services via Skaffold
 	@skaffold run --module chess-arena
 
 helm-deps: ## Update Helm chart dependencies (run after modifying Chart.yaml)
-	@for chart in stockfish ethereal gnuchess arasan lc0 matchmaker; do \
+	@for chart in stockfish ethereal gnuchess arasan lc0 matchmaker analyzer api dashboard; do \
 		echo "Updating $$chart dependencies..."; \
 		helm dependency update deploy/helm/$$chart 2>/dev/null; \
 	done
@@ -86,6 +86,48 @@ matchmaker-logs: ## Stream matchmaker logs
 
 matchmaker-status: ## Show matchmaker status endpoint
 	kubectl exec -n chess-services deploy/matchmaker -- curl -s http://localhost:8000/status | python3 -m json.tool
+
+## Phase 5 — API + Dashboard management
+api-logs: ## Tail api service logs
+	@kubectl logs -f -n chess-services -l app.kubernetes.io/name=api --all-containers 2>/dev/null || echo "api not running"
+
+dashboard-logs: ## Tail dashboard pod logs
+	@kubectl logs -f -n chess-dashboard -l app.kubernetes.io/name=dashboard --all-containers 2>/dev/null || echo "dashboard not running"
+
+apply-phase5-routes: ## Apply Phase 5 Istio HTTPRoutes (api + dashboard)
+	@kubectl apply -f k8s/istio/httproute.yaml
+	@kubectl apply -f k8s/istio/httproute-dashboard.yaml
+
+smoke-phase5: ## Smoke test Phase 5 endpoints via Istio Gateway (requires active cluster)
+	@echo "=== Phase 5 Smoke Test ==="
+	@GATEWAY_IP=$$(kubectl get svc -n istio-system -l istio=ingressgateway -o jsonpath='{.items[0].status.loadBalancer.ingress[0].ip}' 2>/dev/null); \
+	if [ -z "$$GATEWAY_IP" ]; then \
+	  GATEWAY_IP=$$(kubectl get svc -n istio-system -l istio=ingressgateway -o jsonpath='{.items[0].spec.clusterIP}' 2>/dev/null); \
+	fi; \
+	if [ -z "$$GATEWAY_IP" ]; then \
+	  echo "Could not determine Istio Gateway IP — using port-forward fallback"; \
+	  kubectl port-forward -n istio-system svc/istio-ingressgateway 18080:80 >/dev/null 2>&1 & PF_PID=$$!; \
+	  sleep 2; \
+	  GATEWAY_URL=http://localhost:18080; \
+	else \
+	  GATEWAY_URL=http://$$GATEWAY_IP; \
+	fi; \
+	echo "Gateway: $$GATEWAY_URL"; \
+	echo ""; \
+	echo "--- /api/v1/health ---"; \
+	curl -sf -o /tmp/api-health.json -w "HTTP %{http_code}\n" $$GATEWAY_URL/api/v1/health || echo "FAIL"; \
+	cat /tmp/api-health.json 2>/dev/null; echo ""; \
+	echo ""; \
+	echo "--- /api/v1/standings ---"; \
+	curl -sf -o /tmp/api-standings.json -w "HTTP %{http_code}\n" $$GATEWAY_URL/api/v1/standings || echo "FAIL"; \
+	echo ""; \
+	echo "--- /api/v1/live-games ---"; \
+	curl -sf -o /tmp/api-live.json -w "HTTP %{http_code}\n" $$GATEWAY_URL/api/v1/live-games || echo "FAIL"; \
+	echo ""; \
+	echo "--- / (dashboard) ---"; \
+	curl -sf -o /tmp/dash-index.html -w "HTTP %{http_code}\n" $$GATEWAY_URL/ || echo "FAIL"; \
+	head -20 /tmp/dash-index.html 2>/dev/null; \
+	if [ -n "$$PF_PID" ]; then kill $$PF_PID 2>/dev/null || true; fi
 
 download-syzygy: ## Download Syzygy 5-piece endgame tablebases (~1GB)
 	@mkdir -p $(HOME)/chess-data/syzygy

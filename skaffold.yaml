@@ -43,6 +43,14 @@ build:
       context: services/analyzer
       docker:
         dockerfile: Dockerfile
+    - image: registry.localhost:5050/api
+      context: services/api
+      docker:
+        dockerfile: Dockerfile
+    - image: registry.localhost:5050/dashboard
+      context: services/dashboard
+      docker:
+        dockerfile: Dockerfile
 deploy:
   helm:
     releases:
@@ -96,3 +104,15 @@ deploy:
         createNamespace: false
         valuesFiles:
           - deploy/helm/analyzer/values.yaml
+      - name: api
+        chartPath: deploy/helm/api
+        namespace: chess-services
+        createNamespace: false
+        valuesFiles:
+          - deploy/helm/api/values.yaml
+      - name: dashboard
+        chartPath: deploy/helm/dashboard
+        namespace: chess-dashboard
+        createNamespace: false
+        valuesFiles:
+          - deploy/helm/dashboard/values.yaml

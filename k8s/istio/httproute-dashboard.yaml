@@ -1,0 +1,23 @@
+# Phase 5 Plan 05: HTTPRoute for the dashboard SPA. Lives in the
+# chess-dashboard namespace so backendRefs can point at the local `dashboard`
+# Service without cross-namespace ReferenceGrant complications (Gateway API v1
+# semantics). Lower effective precedence than chess-api-routes because /api is
+# a longer prefix match than / — the Istio Gateway selects the longest prefix
+# per HTTPRoute matching spec, so /api/* never falls through to this route.
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: chess-dashboard-route
+  namespace: chess-dashboard
+spec:
+  parentRefs:
+    - name: chess-gateway
+      namespace: istio-system
+  rules:
+    - matches:
+        - path:
+            type: PathPrefix
+            value: /
+      backendRefs:
+        - name: dashboard
+          port: 8080
