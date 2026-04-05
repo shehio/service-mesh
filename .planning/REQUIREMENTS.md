@@ -40,9 +40,9 @@ Requirements for initial release. Each maps to roadmap phases.
 ### Analytics
 
 - [x] **ANLYT-01**: Elo rating system calculating engine strength from game results, updated after each game
-- [ ] **ANLYT-02**: Per-move evaluation graph showing centipawn eval curve over move number for each game
+- [x] **ANLYT-02**: Per-move evaluation graph showing centipawn eval curve over move number for each game
 - [x] **ANLYT-03**: Opening statistics per engine — win/draw/loss rates classified by ECO code (A00-E99)
-- [ ] **ANLYT-04**: Threefold repetition detection and reporting during and after games
+- [x] **ANLYT-04**: Threefold repetition detection and reporting during and after games
 
 ### Dashboard
 
@@ -133,9 +133,9 @@ Which phases cover which requirements. Updated during roadmap creation.
 | DATA-04 | Phase 3 | Complete |
 | DATA-05 | Phase 3 | Complete |
 | ANLYT-01 | Phase 4 | Complete |
-| ANLYT-02 | Phase 4 | Pending |
+| ANLYT-02 | Phase 4 | Complete |
 | ANLYT-03 | Phase 4 | Complete |
-| ANLYT-04 | Phase 4 | Pending |
+| ANLYT-04 | Phase 4 | Complete |
 | API-01 | Phase 5 | Pending |
 | API-02 | Phase 5 | Pending |
 | API-03 | Phase 5 | Pending |

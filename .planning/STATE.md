@@ -3,14 +3,14 @@ gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
 status: executing
-stopped_at: Completed 04-03-PLAN.md (ECO classifier, parallel wave 1)
-last_updated: "2026-04-05T07:01:20.959Z"
+stopped_at: Completed 04-04-PLAN.md (analyzer wiring + push integration + Helm) — Phase 4 complete
+last_updated: "2026-04-05T07:27:15.175Z"
 last_activity: 2026-04-05
 progress:
   total_phases: 6
-  completed_phases: 3
+  completed_phases: 4
   total_plans: 16
-  completed_plans: 15
+  completed_plans: 16
   percent: 100
 ---
 
@@ -26,7 +26,7 @@ See: .planning/PROJECT.md (updated 2026-04-03)
 ## Current Position
 
 Phase: 04 (analytics-ratings) — EXECUTING
-Plan: 3 of 4
+Plan: 4 of 4
 Status: Ready to execute
 Last activity: 2026-04-05
 
@@ -67,6 +67,7 @@ Progress: [██████████] 100%
 | Phase 04 P01 | 5min | 3 tasks | 21 files |
 | Phase 04-analytics-ratings P02 | 3m | 1 tasks | 2 files |
 | Phase 04 P03 | 3min | 2 tasks | 7 files |
+| Phase 04-analytics-ratings P04 | 13min | 3 tasks | 20 files |
 
 ## Accumulated Context
 
@@ -118,6 +119,10 @@ Recent decisions affecting current work:
 - [Phase 04-analytics-ratings]: Inlined ~100 LOC Elo math in services/analyzer/src/elo.py instead of pulling elote dep (Glicko-2 out of scope, 30-line formula)
 - [Phase 04-analytics-ratings]: EloUpdate is a frozen dataclass with integer ratings/deltas — no float leaks into the INTEGER DB column per D-07
 - [Phase 04]: 04-03: ECO classification uses bundled Lichess chess-openings CC0 TSVs (3663 entries, ~370KB) indexed by chess.polyglot.zobrist_hash; classify() walks mainline moves with last-match-wins for longest-prefix hierarchical classification. Startup: 604ms.
+- [Phase 04-analytics-ratings]: Analyzer process_game uses name-ordered SELECT FOR UPDATE (sorted([white, black])) to prevent deadlocks when concurrent games share an engine pair (Pitfall 2)
+- [Phase 04-analytics-ratings]: FastAPI lifespan pre-seeds engine_ratings via pg_insert(...).on_conflict_do_nothing() from ENGINE_LIST; _get_or_create_rating stays as fallback for engines not in pre-seed list
+- [Phase 04-analytics-ratings]: Matchmaker push is fire-and-forget: 2s httpx timeout, WARN log + swallow on failure, never retried — backfill loop with asyncio.Lock is the retry path per D-05
+- [Phase 04-analytics-ratings]: /ingest returns 202 Accepted and schedules processing via asyncio.create_task + _safe_process wrapper that swallows exceptions; backlog recovery is via the backfill tick loop
 
 ### Pending Todos
 
@@ -131,6 +136,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-04-05T07:01:20.955Z
-Stopped at: Completed 04-03-PLAN.md (ECO classifier, parallel wave 1)
+Last session: 2026-04-05T07:27:15.172Z
+Stopped at: Completed 04-04-PLAN.md (analyzer wiring + push integration + Helm) — Phase 4 complete
 Resume file: None
