@@ -3,6 +3,7 @@ package board
 import (
 	"fmt"
 	"strings"
+	"unicode"
 )
 
 // Move represents a chess move
@@ -18,6 +19,35 @@ func (m Move) String() string {
 		return fmt.Sprintf("%s%s%s", m.From, m.To, strings.ToLower(pieceToChar(m.Promotion)))
 	}
 	return fmt.Sprintf("%s%s", m.From, m.To)
+}
+
+// ParseMove parses a move in UCI long algebraic notation, e.g. "e2e4" or "e7e8q"
+func ParseMove(s string) (Move, error) {
+	if len(s) != 4 && len(s) != 5 {
+		return Move{}, fmt.Errorf("invalid move: %s", s)
+	}
+	from := s[0:2]
+	to := s[2:4]
+	if squareToIndex(from) == -1 || squareToIndex(to) == -1 {
+		return Move{}, fmt.Errorf("invalid move: %s", s)
+	}
+	move := Move{From: from, To: to}
+	if len(s) == 5 {
+		promoChar := rune(s[4])
+		if to[1] == '8' {
+			// White promotions use uppercase FEN characters
+			promoChar = unicode.ToUpper(promoChar)
+		}
+		promotion := charToPiece(promoChar)
+		switch promotion {
+		case WhiteQueen, WhiteRook, WhiteBishop, WhiteKnight,
+			BlackQueen, BlackRook, BlackBishop, BlackKnight:
+			move.Promotion = promotion
+		default:
+			return Move{}, fmt.Errorf("invalid promotion piece: %c", s[4])
+		}
+	}
+	return move, nil
 }
 
 // MakeMove makes a move on the board
@@ -98,14 +128,28 @@ func (b *Board) MakeMove(move Move) error {
 	}
 
 	// Make the move
+	isCapture := b.squares[to] != NoPiece
 	b.squares[to] = piece
 	b.squares[from] = NoPiece
+
+	// Handle castling: when the king moves two files, move the rook as well
+	if (piece == WhiteKing || piece == BlackKing) && abs(from%8-to%8) == 2 {
+		if to > from {
+			// Kingside: rook moves from the h-file to the f-file
+			b.squares[to-1] = b.squares[to+1]
+			b.squares[to+1] = NoPiece
+		} else {
+			// Queenside: rook moves from the a-file to the d-file
+			b.squares[to+1] = b.squares[to-2]
+			b.squares[to-2] = NoPiece
+		}
+	}
 
 	// Update turn
 	b.whiteToMove = !b.whiteToMove
 
 	// Update half move clock
-	if piece == WhitePawn || piece == BlackPawn || b.squares[to] != NoPiece {
+	if piece == WhitePawn || piece == BlackPawn || isCapture {
 		b.halfMoveClock = 0
 	} else {
 		b.halfMoveClock++
