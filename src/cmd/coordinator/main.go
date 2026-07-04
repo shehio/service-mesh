@@ -10,8 +10,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/shehio/envoy/src/internal/board"
-	"github.com/shehio/envoy/pkg/types"
+	"github.com/shehio/service-mesh/pkg/types"
+	"github.com/shehio/service-mesh/src/internal/board"
 )
 
 type ChessCoordinator struct {
