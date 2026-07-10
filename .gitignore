@@ -1,0 +1,13 @@
+# Binaries
+/coordinator
+*.exe
+*.test
+
+# Coverage
+*.out
+coverage.html
+
+# IDE / OS
+.idea/
+.vscode/
+.DS_Store

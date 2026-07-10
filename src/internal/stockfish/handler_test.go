@@ -1,10 +1,20 @@
 package stockfish
 
 import (
+	"os/exec"
 	"testing"
 )
 
+// requireStockfish skips the test if the stockfish binary is not installed
+func requireStockfish(t *testing.T) {
+	t.Helper()
+	if _, err := exec.LookPath("stockfish"); err != nil {
+		t.Skip("stockfish binary not found in PATH")
+	}
+}
+
 func TestNewHandler(t *testing.T) {
+	requireStockfish(t)
 	handler, err := NewHandler()
 	if err != nil {
 		t.Fatalf("Failed to create handler: %v", err)
@@ -17,6 +27,7 @@ func TestNewHandler(t *testing.T) {
 }
 
 func TestGetMove(t *testing.T) {
+	requireStockfish(t)
 	handler, err := NewHandler()
 	if err != nil {
 		t.Fatalf("Failed to create handler: %v", err)
