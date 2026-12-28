@@ -41,3 +41,4 @@ async def test_live_games_proxy_returns_503_on_error(client: AsyncClient):
 
     response = await client.get("/api/v1/live-games")
     assert response.status_code == 503
+    assert "connection refused" not in response.text

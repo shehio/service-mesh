@@ -31,6 +31,4 @@ async def live_games_proxy(request: Request) -> list[dict]:
         return resp.json()
     except httpx.HTTPError as exc:
         logger.warning("matchmaker /live-games unavailable: %s", exc)
-        raise HTTPException(
-            status_code=503, detail=f"matchmaker unavailable: {exc}"
-        )
+        raise HTTPException(status_code=503, detail="matchmaker unavailable")

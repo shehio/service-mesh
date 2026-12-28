@@ -1,4 +1,5 @@
 """Integration tests for GET /api/v1/games/export.pgn (API-05 bulk)."""
+from datetime import datetime, timezone
 from types import SimpleNamespace
 from unittest.mock import AsyncMock
 
@@ -67,3 +68,25 @@ async def test_bulk_export_applies_engine_filter(client: AsyncClient, mock_sessi
     compiled = str(stmt.compile(compile_kwargs={"literal_binds": True}))
     # white = 'stockfish' OR black = 'stockfish' in WHERE
     assert "stockfish" in compiled
+
+
+async def test_bulk_export_binds_dates_as_datetimes(client: AsyncClient, mock_session):
+    """asyncpg refuses a str for a timestamptz column, after the 200 has been sent."""
+    mock_session.stream_scalars = AsyncMock(return_value=_AsyncStreamIter([]))
+    client._transport.app.state.settings = SimpleNamespace(
+        es_index_name="chess-games", max_bulk_pgn_games=10_000
+    )
+
+    response = await client.get(
+        "/api/v1/games/export.pgn?date_from=2026-04-01T10:00:00Z&date_to=2026-04-05"
+    )
+    assert response.status_code == 200
+    params = mock_session.stream_scalars.await_args.args[0].compile().params.values()
+    assert datetime(2026, 4, 1, 10, tzinfo=timezone.utc) in params
+    assert datetime(2026, 4, 5, 23, 59, 59, 999999, tzinfo=timezone.utc) in params
+
+
+async def test_bulk_export_rejects_an_invalid_date(client: AsyncClient, mock_session):
+    response = await client.get("/api/v1/games/export.pgn?date_to=yesterday")
+    assert response.status_code == 422
+    mock_session.stream_scalars.assert_not_awaited()
