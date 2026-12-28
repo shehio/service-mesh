@@ -152,8 +152,13 @@ async def _matchmaking_loop(
         max_games = free // 2
 
         tasks: list[asyncio.Task] = []
+        batch: set[str] = set()
         for _ in range(max_games):
-            white_name, black_name = scheduler.next_pairing()
+            pairing = scheduler.next_pairing(busy=batch)
+            if pairing is None:
+                break
+            white_name, black_name = pairing
+            batch.update(pairing)
 
             task = asyncio.create_task(
                 _run_game(
