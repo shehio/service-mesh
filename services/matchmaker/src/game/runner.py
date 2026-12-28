@@ -179,7 +179,8 @@ class GameRunner:
         # Get SAN before pushing
         san = self.board.san(move)
 
-        # Push the move
+        # Push the move (fullmove_number goes up after Black's move, so read it first)
+        move_number = self.board.fullmove_number
         self.board.push(move)
 
         # Normalize eval_cp to white's perspective (LOCKED CONVENTION)
@@ -203,7 +204,7 @@ class GameRunner:
                 self._time_control.btime += self._time_control.binc
 
         move_record = MoveRecord(
-            move_number=self.board.fullmove_number if color == "black" else self.board.fullmove_number,
+            move_number=move_number,
             color=color,
             move_uci=bestmove,
             move_san=san,

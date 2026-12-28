@@ -9,10 +9,6 @@ build:
     # K8s pulls from k3d-chess-registry:5050 (in-cluster address).
     # Both resolve to the same k3d local registry container.
   artifacts:
-    - image: registry.localhost:5050/test-service
-      context: services/test-service
-      docker:
-        dockerfile: Dockerfile
     - image: registry.localhost:5050/stockfish
       context: services/engine-wrapper
       docker:
@@ -54,12 +50,6 @@ build:
 deploy:
   helm:
     releases:
-      - name: test-service
-        chartPath: deploy/helm/test-service
-        namespace: chess-services
-        createNamespace: false
-        valuesFiles:
-          - deploy/helm/test-service/values.yaml
       - name: stockfish
         chartPath: deploy/helm/stockfish
         namespace: chess-engines

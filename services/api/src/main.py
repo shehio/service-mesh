@@ -112,9 +112,10 @@ async def ready():
     try:
         async with session_factory() as session:
             await session.execute(text("SELECT 1"))
-    except Exception as exc:
+    except Exception:
+        logger.exception("Readiness check failed")
         return JSONResponse(
             status_code=503,
-            content={"status": "db_error", "detail": str(exc)},
+            content={"status": "db_error", "detail": "database unavailable"},
         )
     return {"status": "ready"}

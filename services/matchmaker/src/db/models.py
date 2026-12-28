@@ -36,6 +36,9 @@ class GameModel(Base):
     processed_at: Mapped[datetime | None] = mapped_column(
         DateTime(timezone=True), nullable=True
     )
+    es_synced_at: Mapped[datetime | None] = mapped_column(
+        DateTime(timezone=True), nullable=True
+    )
 
     moves: Mapped[list["MoveModel"]] = relationship(
         back_populates="game", cascade="all, delete-orphan"

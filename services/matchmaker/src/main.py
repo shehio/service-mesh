@@ -18,7 +18,7 @@ from .config import Settings
 from .db import create_db_engine, create_session_factory
 from .db.session import set_session_factory
 from .engine_pool import EngineEntry, EnginePool
-from .es import ESSyncWorker, create_es_client, GAMES_INDEX_MAPPING
+from .es import ESSyncWorker, create_es_client, es_backfill_loop, GAMES_INDEX_MAPPING
 from .live_registry import LiveGameRegistry
 from .game import (
     AdjudicationConfig,
@@ -152,8 +152,13 @@ async def _matchmaking_loop(
         max_games = free // 2
 
         tasks: list[asyncio.Task] = []
+        batch: set[str] = set()
         for _ in range(max_games):
-            white_name, black_name = scheduler.next_pairing()
+            pairing = scheduler.next_pairing(busy=batch)
+            if pairing is None:
+                break
+            white_name, black_name = pairing
+            batch.update(pairing)
 
             task = asyncio.create_task(
                 _run_game(
@@ -234,6 +239,9 @@ async def lifespan(app: FastAPI):
 
     # Start background tasks
     es_task = asyncio.create_task(es_worker.run())
+    es_backfill_task = asyncio.create_task(
+        es_backfill_loop(session_factory, es_client, es_worker, settings)
+    )
     match_task = asyncio.create_task(
         _matchmaking_loop(
             pool,
@@ -260,6 +268,7 @@ async def lifespan(app: FastAPI):
     match_task.cancel()
     es_worker.stop()
     es_task.cancel()
+    es_backfill_task.cancel()
     if analyzer_client is not None:
         await analyzer_client.close()
     if book:

@@ -10,11 +10,12 @@ be declared BEFORE /games/{game_id} so "export.pgn" is not parsed as a UUID.
 from __future__ import annotations
 
 import uuid
+from datetime import date, datetime, time, timezone
 from typing import AsyncIterator, Optional
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Request
 from fastapi.responses import PlainTextResponse, StreamingResponse
-from sqlalchemy import and_, select
+from sqlalchemy import and_, func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
@@ -24,6 +25,51 @@ from src.es.queries import build_games_query
 from src.schemas.games import GameDetail, GameSummary, MoveOut, PaginatedGames
 
 router = APIRouter(tags=["games"])
+
+# Elasticsearch rejects searches past index.max_result_window (default 10,000).
+ES_MAX_RESULT_WINDOW = 10_000
+
+
+def _parse_date(value: Optional[str], *, end_of_day: bool = False) -> Optional[datetime]:
+    """Parse an ISO8601 date or datetime filter for Postgres (UTC unless it says otherwise).
+
+    A bare date used as an upper bound covers the whole day, as it does in Elasticsearch.
+    """
+    if not value:
+        return None
+    try:
+        parsed = datetime.combine(
+            date.fromisoformat(value), time.max if end_of_day else time.min
+        )
+    except ValueError:
+        try:
+            parsed = datetime.fromisoformat(value)
+        except ValueError:
+            raise HTTPException(status_code=422, detail=f"Not an ISO8601 date: {value}")
+    return parsed if parsed.tzinfo else parsed.replace(tzinfo=timezone.utc)
+
+
+def _filter_conditions(
+    *,
+    engine: Optional[str],
+    date_from: Optional[datetime],
+    date_to: Optional[datetime],
+    opening_eco: Optional[str],
+    result: Optional[str],
+) -> list:
+    """WHERE conditions for the filters shared by the PG list and the bulk export."""
+    conditions = []
+    if engine:
+        conditions.append((GameModel.white == engine) | (GameModel.black == engine))
+    if opening_eco:
+        conditions.append(GameModel.opening_eco == opening_eco)
+    if result:
+        conditions.append(GameModel.result == result)
+    if date_from:
+        conditions.append(GameModel.completed_at >= date_from)
+    if date_to:
+        conditions.append(GameModel.completed_at <= date_to)
+    return conditions
 
 
 @router.get("/games", response_model=PaginatedGames)
@@ -46,7 +92,17 @@ async def list_games(
     (RESEARCH.md Pitfall 3). PG path loads summary columns only; no
     selectinload on moves (Pitfall 4).
     """
+    completed_from = _parse_date(date_from)
+    completed_to = _parse_date(date_to, end_of_day=True)
+
     if source == "pg":
+        conditions = _filter_conditions(
+            engine=engine,
+            date_from=completed_from,
+            date_to=completed_to,
+            opening_eco=opening_eco,
+            result=result,
+        )
         # Minimal PG fallback: summary columns only
         stmt = (
             select(
@@ -60,6 +116,7 @@ async def list_games(
                 GameModel.started_at,
                 GameModel.completed_at,
             )
+            .where(*conditions)
             .order_by(GameModel.completed_at.desc())
             .offset(offset)
             .limit(limit)
@@ -79,11 +136,18 @@ async def list_games(
             )
             for r in rows
         ]
-        from sqlalchemy import func  # local import keeps top-of-file imports lean
-        total = await session.scalar(select(func.count()).select_from(GameModel)) or 0
+        total = await session.scalar(
+            select(func.count()).select_from(GameModel).where(*conditions)
+        ) or 0
         return PaginatedGames(items=items, total=int(total), offset=offset, limit=limit)
 
     # Default: Elasticsearch
+    if offset + limit > ES_MAX_RESULT_WINDOW:
+        raise HTTPException(
+            status_code=400,
+            detail=f"offset + limit must be at most {ES_MAX_RESULT_WINDOW}; "
+            "add filters or use source=pg",
+        )
     es = request.app.state.es_client
     settings = request.app.state.settings
     body = build_games_query(
@@ -120,8 +184,8 @@ async def _pgn_iter(
     session: AsyncSession,
     *,
     engine: Optional[str],
-    date_from: Optional[str],
-    date_to: Optional[str],
+    date_from: Optional[datetime],
+    date_to: Optional[datetime],
     opening_eco: Optional[str],
     result: Optional[str],
     cap: int,
@@ -133,17 +197,16 @@ async def _pgn_iter(
     row streaming. Plain concatenation with double newline between games
     is the standard chess-tool format (lichess, chessbase) — do NOT zip.
     """
-    conditions = [GameModel.result != "*"]
-    if engine:
-        conditions.append((GameModel.white == engine) | (GameModel.black == engine))
-    if opening_eco:
-        conditions.append(GameModel.opening_eco == opening_eco)
-    if result:
-        conditions.append(GameModel.result == result)
-    if date_from:
-        conditions.append(GameModel.completed_at >= date_from)
-    if date_to:
-        conditions.append(GameModel.completed_at <= date_to)
+    conditions = [
+        GameModel.result != "*",
+        *_filter_conditions(
+            engine=engine,
+            date_from=date_from,
+            date_to=date_to,
+            opening_eco=opening_eco,
+            result=result,
+        ),
+    ]
 
     stmt = (
         select(GameModel.pgn)
@@ -182,8 +245,8 @@ async def bulk_export_pgn(
         _pgn_iter(
             session,
             engine=engine,
-            date_from=date_from,
-            date_to=date_to,
+            date_from=_parse_date(date_from),
+            date_to=_parse_date(date_to, end_of_day=True),
             opening_eco=opening_eco,
             result=result,
             cap=cap,

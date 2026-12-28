@@ -1,4 +1,5 @@
 """Integration tests for /api/v1/games list endpoint (API-01)."""
+from datetime import datetime, timezone
 from types import SimpleNamespace
 from unittest.mock import AsyncMock, MagicMock
 
@@ -90,3 +91,37 @@ async def test_games_list_pg_fallback(client: AsyncClient, mock_session):
     assert body["total"] == 1
     assert len(body["items"]) == 1
     assert body["items"][0]["white"] == "stockfish"
+
+
+async def test_games_list_pg_fallback_applies_filters(client: AsyncClient, mock_session):
+    exec_result = MagicMock()
+    exec_result.all = MagicMock(return_value=[])
+    mock_session.execute = AsyncMock(return_value=exec_result)
+    mock_session.scalar = AsyncMock(return_value=0)
+
+    response = await client.get(
+        "/api/v1/games?source=pg&engine=lc0&opening_eco=C20&result=1-0"
+        "&date_from=2026-04-01&date_to=2026-04-05"
+    )
+    assert response.status_code == 200
+    for call in (mock_session.execute, mock_session.scalar):
+        params = call.await_args.args[0].compile().params.values()
+        assert {"lc0", "C20", "1-0"} <= set(params)
+        # Bare dates cover the whole last day, as they do in Elasticsearch
+        assert datetime(2026, 4, 1, tzinfo=timezone.utc) in params
+        assert datetime(2026, 4, 5, 23, 59, 59, 999999, tzinfo=timezone.utc) in params
+
+
+async def test_games_list_rejects_pages_elasticsearch_cannot_serve(
+    client: AsyncClient, mock_es_client
+):
+    client._transport.app.state.settings = SimpleNamespace(es_index_name="chess-games")
+
+    response = await client.get("/api/v1/games?offset=9951&limit=50")
+    assert response.status_code == 400
+    mock_es_client.search.assert_not_awaited()
+
+
+async def test_games_list_rejects_an_invalid_date(client: AsyncClient):
+    response = await client.get("/api/v1/games?date_from=yesterday")
+    assert response.status_code == 422

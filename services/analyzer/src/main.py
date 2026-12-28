@@ -40,6 +40,9 @@ logging.basicConfig(
     format="%(asctime)s [%(levelname)s] %(name)s: %(message)s",
 )
 
+# The event loop only keeps weak references to tasks, so hold them until they finish.
+_ingest_tasks: set[asyncio.Task] = set()
+
 
 async def _preseed_engine_ratings(session_factory, engine_names: list[str]) -> None:
     """INSERT rating rows for all known engines, ON CONFLICT DO NOTHING.
@@ -183,5 +186,7 @@ async def ingest(payload: dict):
 
     session_factory = app.state.session_factory
     classifier = app.state.classifier
-    asyncio.create_task(_safe_process(game_id, session_factory, classifier))
+    task = asyncio.create_task(_safe_process(game_id, session_factory, classifier))
+    _ingest_tasks.add(task)
+    task.add_done_callback(_ingest_tasks.discard)
     return {"status": "accepted", "game_id": game_id}

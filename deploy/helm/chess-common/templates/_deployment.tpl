@@ -23,6 +23,10 @@ spec:
         runAsNonRoot: true
         runAsUser: 1001
         runAsGroup: 1001
+      {{- with .Values.initContainers }}
+      initContainers:
+        {{- tpl (toYaml .) $ | nindent 8 }}
+      {{- end }}
       containers:
         - name: {{ include "chess-common.name" . }}
           image: "{{ .Values.image.repository }}:{{ .Values.image.tag }}"
