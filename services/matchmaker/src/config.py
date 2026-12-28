@@ -32,6 +32,8 @@ class Settings(BaseSettings):
     # Elasticsearch
     elasticsearch_url: str = "http://chess-es-es-http.chess-infra.svc.cluster.local:9200"
     es_index_name: str = "chess-games"
+    es_backfill_interval_s: int = 60
+    es_backfill_batch_size: int = 50
 
     # Analyzer service (Phase 4) — empty string disables push
     analyzer_url: str = "http://analyzer.chess-services.svc.cluster.local:8000"
